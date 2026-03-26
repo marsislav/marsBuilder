@@ -13,8 +13,8 @@
 .mars-align-bottom { align-items: flex-end; }
 
 /* --- COLUMNS --- */
-.mars-column { padding-left: 15px; padding-right: 15px; box-sizing: border-box; }
-.mars-col-inner { width: 100%; height: 100%; box-sizing: border-box; }
+.mars-column { padding-left: 15px; padding-right: 15px; box-sizing: border-box; overflow: visible; }
+.mars-col-inner { width: 100%; height: 100%; box-sizing: border-box; border-radius: inherit; }
 .mars-valign-top    { align-self: flex-start; }
 .mars-valign-middle { align-self: center; }
 .mars-valign-bottom { align-self: flex-end; }
@@ -254,3 +254,63 @@
     .mars-counter-number { font-size: 40px; }
     .mars-container { padding: 0 15px; }
 }
+
+/* ===================== PROGRESS BAR ===================== */
+.mars-progress-bar-wrap { margin: 15px 0; }
+.mars-progress-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; color: #374151; }
+.mars-progress-value { color: #fff; font-size: 11px; font-weight: 700; }
+.mars-progress-striped {
+    background-image: linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.15) 75%, transparent 75%, transparent) !important;
+    background-size: 20px 20px;
+}
+.mars-progress-animated { animation: mars-progress-stripes 1s linear infinite; }
+@keyframes mars-progress-stripes { from { background-position: 20px 0; } to { background-position: 0 0; } }
+
+/* ===================== PRICING TABLE ===================== */
+.mars-pricing-table { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; text-align: center; transition: all 0.3s; margin-bottom: 25px; position: relative; }
+.mars-pricing-table:hover { box-shadow: 0 10px 40px rgba(0,0,0,0.12); transform: translateY(-5px); }
+.mars-pricing-featured { border-color: #0073aa; box-shadow: 0 5px 30px rgba(0,115,170,0.2); transform: scale(1.03); z-index: 1; }
+.mars-pricing-featured:hover { transform: scale(1.05); }
+.mars-pricing-badge { position: absolute; top: 16px; right: -30px; background: #f59e0b; color: #fff; padding: 4px 40px; font-size: 11px; font-weight: 700; text-transform: uppercase; transform: rotate(45deg); letter-spacing: 1px; }
+.mars-pricing-header { padding: 30px 20px; }
+.mars-pricing-plan { margin: 0 0 10px; font-size: 20px; color: inherit; font-weight: 600; }
+.mars-pricing-price { display: flex; align-items: baseline; justify-content: center; gap: 2px; }
+.mars-pricing-currency { font-size: 24px; font-weight: 600; opacity: 0.8; }
+.mars-pricing-amount { font-size: 52px; font-weight: 800; line-height: 1; }
+.mars-pricing-period { font-size: 14px; opacity: 0.7; }
+.mars-pricing-features { list-style: none; padding: 20px 30px; margin: 0; text-align: left; }
+.mars-pricing-features li { padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.mars-pricing-features li:last-child { border-bottom: none; }
+.mars-feature-icon { font-weight: 700; font-size: 16px; color: #22c55e; }
+.mars-feature-disabled { opacity: 0.4; }
+.mars-feature-disabled .mars-feature-icon { color: #ef4444; }
+.mars-pricing-footer { padding: 20px 30px 30px; }
+
+/* ===================== TEAM MEMBER ===================== */
+.mars-team-member { background: #fff; border-radius: 12px; overflow: hidden; text-align: center; transition: all 0.3s; margin-bottom: 25px; border: 1px solid #e5e7eb; }
+.mars-team-member:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.1); transform: translateY(-3px); }
+.mars-team-photo { width: 100%; height: 280px; object-fit: cover; }
+.mars-team-photo-placeholder { width: 100%; height: 200px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 64px; color: #fff; font-weight: 700; }
+.mars-team-info { padding: 24px; }
+.mars-team-name { margin: 0 0 4px; font-size: 18px; font-weight: 700; color: #1f2937; }
+.mars-team-role { font-size: 13px; color: #6b7280; display: block; margin-bottom: 12px; }
+.mars-team-bio { font-size: 14px; color: #4b5563; line-height: 1.6; margin: 10px 0; }
+.mars-team-social { display: flex; justify-content: center; gap: 8px; margin-top: 15px; }
+.mars-social-link { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #f3f4f6; text-decoration: none; font-size: 16px; transition: all 0.25s; }
+.mars-social-link:hover { background: #0073aa; transform: scale(1.1); }
+
+/* ===================== ALERT ===================== */
+.mars-alert { border-radius: 6px; }
+
+/* ===================== HEADING ===================== */
+.mars-heading { margin: 20px 0; }
+.mars-heading-subtitle { margin-top: 8px; }
+
+/* ===================== FLIP BOX ===================== */
+.mars-flipbox:hover .mars-flipbox-inner { transform: var(--mars-flip-rotate, rotateY(180deg)); }
+
+/* ===================== BEFORE/AFTER ===================== */
+.mars-before-after { touch-action: none; }
+
+/* ===================== SOCIAL ICONS ===================== */
+.mars-social-icons a:hover { opacity: 0.8; transform: scale(1.15); }

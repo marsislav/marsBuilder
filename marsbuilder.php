@@ -2,8 +2,8 @@
 /*
 Plugin Name: MarsBuilder Pro
 Plugin URI: https://marsislav.net
-Description: Мощен визуален Page Builder за WordPress. Drag & Drop интерфейс, 14+ елемента, анимации и пълен контрол върху дизайна.
-Version: 9.0.0
+Description: Мощен визуален Page Builder за WordPress. Drag & Drop интерфейс, 24+ елемента, анимации и пълен контрол върху дизайна.
+Version: 10.0.0
 Author: Marsislav
 Author URI: https://marsislav.net
 Text Domain: marsbuilder-pro
@@ -12,14 +12,14 @@ License: GPL v2 or later
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MARS_PB_VERSION', '9.0.0' );
+define( 'MARS_PB_VERSION', '10.0.0' );
 define( 'MARS_PB_URL', plugin_dir_url( __FILE__ ) );
 define( 'MARS_PB_PATH', plugin_dir_path( __FILE__ ) );
 
 require_once MARS_PB_PATH . 'includes/shortcodes.php';
 require_once MARS_PB_PATH . 'includes/admin.php';
 
-$mars_shortcodes = ['row','column','text','button','image','spacer','divider','infobox','gmap','accordion','tabs','slider','counter','testimonial','cta','video'];
+$mars_shortcodes = ['row','column','text','button','image','spacer','divider','infobox','gmap','accordion','tabs','slider','counter','testimonial','cta','video','progress_bar','pricing_table','team_member','icon_list','alert','social_icons','heading','flipbox','before_after','separator_text'];
 foreach ( $mars_shortcodes as $sc ) {
     add_shortcode( 'mars_' . $sc, 'marsislav_pb_shortcode_' . $sc );
 }

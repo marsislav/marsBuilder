@@ -88,6 +88,23 @@ function marsislav_pb_admin_modals() {
                     <div class="mars-el-card" data-type="mars_accordion"><span class="dashicons dashicons-menu-alt3"></span>Акордеон</div>
                 </div>
             </div>
+
+            <div class="mars-elements-category">
+                <div class="mars-cat-label">Разширени (WPBakery стил)</div>
+                <div class="mars-grid-elements">
+                    <div class="mars-el-card" data-type="mars_progress_bar"><span class="dashicons dashicons-chart-line"></span>Прогрес Бар</div>
+                    <div class="mars-el-card" data-type="mars_pricing_table"><span class="dashicons dashicons-money-alt"></span>Ценова Таблица</div>
+                    <div class="mars-el-card" data-type="mars_team_member"><span class="dashicons dashicons-groups"></span>Екипен Член</div>
+                    <div class="mars-el-card" data-type="mars_alert"><span class="dashicons dashicons-bell"></span>Съобщение</div>
+                    <div class="mars-el-card" data-type="mars_heading"><span class="dashicons dashicons-heading"></span>Заглавие</div>
+                    <div class="mars-el-card" data-type="mars_icon_list"><span class="dashicons dashicons-editor-ul"></span>Икон Списък</div>
+                    <div class="mars-el-card" data-type="mars_social_icons"><span class="dashicons dashicons-share"></span>Соц. Икони</div>
+                    <div class="mars-el-card" data-type="mars_flipbox"><span class="dashicons dashicons-image-flip-horizontal"></span>Флип Кутия</div>
+                    <div class="mars-el-card" data-type="mars_before_after"><span class="dashicons dashicons-image-crop"></span>Преди/След</div>
+                    <div class="mars-el-card" data-type="mars_separator_text"><span class="dashicons dashicons-minus"></span>Разделител+</div>
+                </div>
+            </div>
+
         </div>
     </div>
 

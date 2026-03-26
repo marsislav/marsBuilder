@@ -108,3 +108,53 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+    /* === PROGRESS BAR ANIMATION === */
+    if ('IntersectionObserver' in window) {
+        var progressObserver = new IntersectionObserver(function (entries, obs) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    var fill = entry.target.querySelector('.mars-progress-fill');
+                    if (fill) {
+                        var val = fill.getAttribute('data-value') || '0';
+                        setTimeout(function() { fill.style.width = val + '%'; }, 100);
+                    }
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+        document.querySelectorAll('.mars-progress-bar-wrap').forEach(function (el) { progressObserver.observe(el); });
+    }
+
+    /* === FLIP BOX === */
+    document.querySelectorAll('.mars-flipbox').forEach(function (box) {
+        var inner = box.querySelector('.mars-flipbox-inner');
+        if (inner) {
+            var rotate = inner.getAttribute('data-rotate') || 'rotateY(180deg)';
+            box.style.setProperty('--mars-flip-rotate', rotate);
+        }
+    });
+
+    /* === BEFORE/AFTER SLIDER === */
+    document.querySelectorAll('.mars-before-after').forEach(function (container) {
+        var slider = container.querySelector('.mars-ba-slider');
+        var before = container.querySelector('.mars-ba-before');
+        if (!slider || !before) return;
+
+        var isDragging = false;
+        function updatePosition(x) {
+            var rect = container.getBoundingClientRect();
+            var pos = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
+            var pct = pos * 100;
+            before.style.width = pct + '%';
+            slider.style.left = pct + '%';
+            var img = before.querySelector('img');
+            if (img) img.style.width = rect.width + 'px';
+        }
+        slider.addEventListener('mousedown', function(e) { isDragging = true; e.preventDefault(); });
+        document.addEventListener('mousemove', function(e) { if (isDragging) updatePosition(e.clientX); });
+        document.addEventListener('mouseup', function() { isDragging = false; });
+        slider.addEventListener('touchstart', function(e) { isDragging = true; });
+        document.addEventListener('touchmove', function(e) { if (isDragging) updatePosition(e.touches[0].clientX); });
+        document.addEventListener('touchend', function() { isDragging = false; });
+    });

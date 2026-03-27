@@ -1,4 +1,4 @@
-/* MarsBuilder Pro - Admin JS v9.0 */
+/* MarsBuilder Pro - Admin JS v13.0 */
 
 function utf8_to_b64(str) { return window.btoa(unescape(encodeURIComponent(str))); }
 function b64_to_utf8(str) { try { return decodeURIComponent(escape(window.atob(str))); } catch(e) { return str; } }
@@ -103,6 +103,23 @@ jQuery(document).ready(function($) {
             title = 'Разделител+'; icon = 'dashicons-minus';
             var mSt = atts.match(/text=["']([^"']*)/);
             preview = '<div style="display:flex;align-items:center;gap:6px;"><hr style="flex:1;border:none;border-top:1px solid #ddd;"><span style="font-size:10px;color:#999;">'+(mSt?mSt[1]:'✦')+'</span><hr style="flex:1;border:none;border-top:1px solid #ddd;"></div>';
+
+        } else if (tag === 'mars_countdown') {
+            title = 'Обратно Броене'; icon = 'dashicons-clock';
+            var mD = atts.match(/date=["']([^"']*)/);
+            preview = '<div style="display:flex;gap:6px;justify-content:center;"><div style="background:#1f2937;color:#fff;padding:6px 10px;border-radius:6px;text-align:center;font-size:10px;line-height:1.3;"><b style="font-size:16px;">00</b><br>Дни</div><div style="background:#1f2937;color:#fff;padding:6px 10px;border-radius:6px;text-align:center;font-size:10px;line-height:1.3;"><b style="font-size:16px;">00</b><br>Часа</div><div style="background:#1f2937;color:#fff;padding:6px 10px;border-radius:6px;text-align:center;font-size:10px;line-height:1.3;"><b style="font-size:16px;">00</b><br>Мин</div><div style="background:#1f2937;color:#fff;padding:6px 10px;border-radius:6px;text-align:center;font-size:10px;line-height:1.3;"><b style="font-size:16px;">00</b><br>Сек</div></div>';
+        } else if (tag === 'mars_stats_counter') {
+            title = 'Статистика'; icon = 'dashicons-chart-area';
+            preview = '<div style="display:flex;gap:8px;justify-content:center;"><div style="text-align:center;"><b style="font-size:18px;color:#0073aa;">1500+</b><br><span style="font-size:10px;color:#888;">Клиенти</span></div><div style="text-align:center;"><b style="font-size:18px;color:#0073aa;">99%</b><br><span style="font-size:10px;color:#888;">Доволни</span></div></div>';
+        } else if (tag === 'mars_testimonial_carousel') {
+            title = 'Отзиви Карусел'; icon = 'dashicons-slides';
+            preview = '<div style="background:#f8f9fa;padding:8px;border-radius:6px;text-align:center;font-size:11px;"><span style="font-size:20px;">💬</span><br><i>"Страхотно обслужване..."</i><br><b style="font-size:10px;">— Клиент</b><br><span style="color:#f59e0b;">★★★★★</span></div>';
+        } else if (tag === 'mars_gallery_grid') {
+            title = 'Галерия Грид'; icon = 'dashicons-format-gallery';
+            preview = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;"><div style="background:#e5e7eb;height:25px;border-radius:3px;"></div><div style="background:#d1d5db;height:25px;border-radius:3px;"></div><div style="background:#e5e7eb;height:25px;border-radius:3px;"></div><div style="background:#d1d5db;height:25px;border-radius:3px;"></div><div style="background:#e5e7eb;height:25px;border-radius:3px;"></div><div style="background:#d1d5db;height:25px;border-radius:3px;"></div></div>';
+        } else if (tag === 'mars_faq') {
+            title = 'FAQ (SEO)'; icon = 'dashicons-editor-help';
+            preview = '<div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;"><div style="background:#f0f9ff;padding:6px 8px;font-size:11px;font-weight:600;border-bottom:1px solid #e5e7eb;">❓ Въпрос 1</div><div style="padding:6px 8px;font-size:10px;color:#666;">Отговор...</div></div>';
         }
 
         var animBadge = (atts.indexOf('css_animation="none"') === -1 && atts.indexOf('css_animation') !== -1) ? '<span class="mars-anim-badge">✨ Анимиран</span>' : '';
@@ -149,7 +166,7 @@ jQuery(document).ready(function($) {
                     '<button type="button" class="button button-small add-element">+ Елемент</button>'+
                     '</div></div><div class="mars-elements-dropzone"></div></div>');
 
-                var elRegex = /\[(mars_text|mars_button|mars_image|mars_spacer|mars_divider|mars_infobox|mars_gmap|mars_accordion|mars_tabs|mars_slider|mars_counter|mars_testimonial|mars_cta|mars_video|mars_progress_bar|mars_pricing_table|mars_team_member|mars_alert|mars_heading|mars_icon_list|mars_social_icons|mars_flipbox|mars_before_after|mars_separator_text)([^\]]*?)\](?:([\s\S]*?)\[\/\1\])?/g;
+                var elRegex = /\[(mars_text|mars_button|mars_image|mars_spacer|mars_divider|mars_infobox|mars_gmap|mars_accordion|mars_tabs|mars_slider|mars_counter|mars_testimonial|mars_cta|mars_video|mars_progress_bar|mars_pricing_table|mars_team_member|mars_alert|mars_heading|mars_icon_list|mars_social_icons|mars_flipbox|mars_before_after|mars_separator_text|mars_countdown|mars_stats_counter|mars_testimonial_carousel|mars_gallery_grid|mars_faq|mars_animated_text|mars_logo_carousel|mars_star_rating|mars_image_hotspot|mars_toc)([^\]]*?)\](?:([\s\S]*?)\[\/\1\])?/g;
                 var elMatch;
                 while ((elMatch = elRegex.exec(colInner)) !== null) {
                     var tag = elMatch[1]; var atts = elMatch[2].trim(); var cnt = elMatch[3] ? elMatch[3].trim() : '';
@@ -733,6 +750,192 @@ jQuery(document).ready(function($) {
                 '</div>' +
                 commonHTML(data)
             );
+        } else if (type === 'mars_countdown') {
+            body.html(
+                field('cd_date','Целева дата','','text','Формат: 2025-12-31 23:59:59') +
+                field('cd_title','Заглавие (над брояча)',data.title||'') +
+                '<div class="mars-form-row">' +
+                field('cd_bg','Фон на кутиите',data.bg_color||'#1f2937','color') +
+                field('cd_text_color','Цвят на числата',data.text_color||'#ffffff','color') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('cd_label_color','Цвят на етикети',data.label_color||'#9ca3af','color') +
+                field('cd_accent','Акцент цвят',data.accent_color||'#3b82f6','color') +
+                '</div>' +
+                selectField('cd_size','Размер',[['small','Малък'],['medium','Среден'],['large','Голям']],data.size||'medium') +
+                field('cd_expired_text','Текст при изтичане',data.expired_text||'Времето изтече!') +
+                commonHTML(data)
+            );
+        } else if (type === 'mars_stats_counter') {
+            body.html(
+                '<div class="mars-settings-section"><h4>Статистики (до 4 броя)</h4>' +
+                '<div class="mars-form-row">' +
+                field('sc_num1','Число 1',data.number1||'1500') +
+                field('sc_label1','Етикет 1',data.label1||'Клиенти') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('sc_suffix1','Суфикс 1',data.suffix1||'+') +
+                field('sc_prefix1','Префикс 1',data.prefix1||'') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('sc_num2','Число 2',data.number2||'') +
+                field('sc_label2','Етикет 2',data.label2||'') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('sc_num3','Число 3',data.number3||'') +
+                field('sc_label3','Етикет 3',data.label3||'') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('sc_num4','Число 4',data.number4||'') +
+                field('sc_label4','Етикет 4',data.label4||'') +
+                '</div></div>' +
+                '<div class="mars-form-row">' +
+                field('sc_color','Цвят на числата',data.color||'#0073aa','color') +
+                field('sc_duration','Анимация (ms)',data.duration||'2000','number') +
+                '</div>' +
+                selectField('sc_columns','Колони',[['2','2'],['3','3'],['4','4']],data.columns||'4') +
+                commonHTML(data)
+            );
+        } else if (type === 'mars_testimonial_carousel') {
+            body.html(
+                '<div class="mars-settings-section"><h4>Отзиви</h4>' +
+                '<div id="mars-testimonial-list">' +
+                '</div>' +
+                '<button type="button" class="button" id="mars-add-testimonial">+ Добави Отзив</button></div>' +
+                '<div class="mars-form-row">' +
+                field('tc_autoplay','Авто-плъзгане (ms, 0=изкл.)',data.autoplay||'5000','number') +
+                selectField('tc_style','Стил',[['cards','Карти'],['minimal','Минимален'],['bubble','Балонче']],data.style||'cards') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('tc_bg','Фон',data.bg_color||'#f8f9fa','color') +
+                field('tc_accent','Акцент',data.accent_color||'#f59e0b','color') +
+                '</div>' +
+                commonHTML(data)
+            );
+            var items = [];
+            if (data._content) { try { items = JSON.parse(b64_to_utf8(data._content)); } catch(e){} }
+            if (!items.length) items = [{name:"Клиент",text:"Страхотно обслужване!",role:"CEO",rating:"5"}];
+            var list = $('#mars-testimonial-list');
+            items.forEach(function(it) {
+                list.append('<div class="mars-testimonial-item" style="background:#f9fafb;padding:12px;border-radius:8px;margin-bottom:10px;border:1px solid #e5e7eb;">' +
+                    '<div class="mars-form-row">' +
+                    '<div class="mars-form-group" style="flex:1;"><label>Име</label><input type="text" class="tc-name" value="'+esc(it.name||'')+'"></div>' +
+                    '<div class="mars-form-group" style="flex:1;"><label>Позиция</label><input type="text" class="tc-role" value="'+esc(it.role||'')+'"></div>' +
+                    '</div>' +
+                    '<div class="mars-form-group"><label>Текст</label><textarea class="tc-text" rows="2" style="width:100%;">'+esc(it.text||'')+'</textarea></div>' +
+                    '<div class="mars-form-row">' +
+                    '<div class="mars-form-group" style="flex:1;"><label>Рейтинг (1-5)</label><input type="number" class="tc-rating" min="1" max="5" value="'+(it.rating||5)+'"></div>' +
+                    '<div class="mars-form-group" style="flex:1;"><label>Снимка URL</label><input type="text" class="tc-image" value="'+esc(it.image||'')+'"></div>' +
+                    '</div>' +
+                    '<button type="button" class="button" onclick="jQuery(this).closest(\x27.mars-testimonial-item\x27).remove();" style="color:#dc2626;">✕ Премахни</button>' +
+                    '</div>');
+            });
+        } else if (type === 'mars_gallery_grid') {
+            body.html(
+                '<div class="mars-form-group"><label>Изображения</label><div class="mars-upload-wrapper"><input type="text" id="gg_images" value="'+esc(data.images||'')+'"><button type="button" class="button mars-media-btn mars-gallery-upload">📷 Мулти-избор</button></div><small>Избери едно или повече изображения</small></div>' +
+                '<div class="mars-form-row">' +
+                selectField('gg_columns','Колони',[['2','2'],['3','3'],['4','4'],['5','5']],data.columns||'3') +
+                field('gg_gap','Разстояние (px)',data.gap||'10','number') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                selectField('gg_lightbox','Lightbox',[['true','Да'],['false','Не']],data.lightbox||'true') +
+                selectField('gg_hover','Hover ефект',[['zoom','Zoom'],['fade','Fade'],['none','Без']],data.hover_effect||'zoom') +
+                '</div>' +
+                selectField('gg_ratio','Пропорции',[['square','Квадрат'],['landscape','Пейзаж'],['portrait','Портрет'],['auto','Авто']],data.ratio||'square') +
+                commonHTML(data)
+            );
+        } else if (type === 'mars_faq') {
+            body.html(
+                '<div class="mars-settings-section"><h4>Въпроси и Отговори</h4>' +
+                '<div id="mars-faq-list"></div>' +
+                '<button type="button" class="button" id="mars-add-faq">+ Добави Въпрос</button></div>' +
+                '<div class="mars-form-row">' +
+                selectField('fq_style','Стил',[['default','Стандартен'],['bordered','С рамка'],['separated','Разделен']],data.style||'default') +
+                field('fq_accent','Акцент цвят',data.accent_color||'#0073aa','color') +
+                '</div>' +
+                selectField('fq_schema','SEO Schema (JSON-LD)',[['true','Да'],['false','Не']],data.schema||'true') +
+                commonHTML(data)
+            );
+            var faqItems = [];
+            if (data._content) { try { faqItems = JSON.parse(b64_to_utf8(data._content)); } catch(e){} }
+            if (!faqItems.length) faqItems = [{q:"Въпрос 1?",a:"Отговор 1"}];
+            var faqList = $('#mars-faq-list');
+            faqItems.forEach(function(it) {
+                faqList.append('<div class="mars-faq-item" style="background:#f9fafb;padding:12px;border-radius:8px;margin-bottom:10px;border:1px solid #e5e7eb;">' +
+                    '<div class="mars-form-group"><label>Въпрос</label><input type="text" class="fq-question" value="'+esc(it.q||'')+'" style="width:100%;"></div>' +
+                    '<div class="mars-form-group"><label>Отговор</label><textarea class="fq-answer" rows="2" style="width:100%;">'+esc(it.a||'')+'</textarea></div>' +
+                    '<button type="button" class="button" onclick="jQuery(this).closest(\x27.mars-faq-item\x27).remove();" style="color:#dc2626;">✕ Премахни</button>' +
+                    '</div>');
+            });
+        } else if (type === 'mars_animated_text') {
+            body.html(
+                field('at_prefix','Префикс (преди анимирания текст)',data.prefix||'Ние сме') +
+                field('at_words','Думи (разделени с запетая)',data.words||'Иновативни,Креативни,Мощни') +
+                field('at_suffix','Суфикс (след анимирания текст)',data.suffix||'') +
+                '<div class="mars-form-row">' +
+                field('at_color','Цвят на анимирания текст',data.color||'#0073aa','color') +
+                field('at_font_size','Размер на шрифта',data.font_size||'42px') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('at_speed','Скорост (ms)',data.speed||'100','number') +
+                field('at_pause','Пауза (ms)',data.pause||'2000','number') +
+                '</div>' +
+                selectField('at_align','Подравняване',[['center','Център'],['left','Ляво'],['right','Дясно']],data.align||'center') +
+                commonHTML(data)
+            );
+        } else if (type === 'mars_logo_carousel') {
+            body.html(
+                '<div class="mars-form-group"><label>Лого изображения</label><div class="mars-upload-wrapper"><input type="text" id="lc_images" value="'+esc(data.images||'')+'"><button type="button" class="button mars-media-btn mars-gallery-upload">📷 Мулти-избор</button></div><small>Избери лога на клиенти/партньори</small></div>' +
+                '<div class="mars-form-row">' +
+                field('lc_height','Височина',data.height||'80px') +
+                field('lc_speed','Скорост',data.speed||'30','number') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                selectField('lc_grayscale','Черно-бели',[['true','Да'],['false','Не']],data.grayscale||'true') +
+                field('lc_bg','Фон',data.bg_color||'','color') +
+                '</div>' +
+                commonHTML(data)
+            );
+        } else if (type === 'mars_star_rating') {
+            body.html(
+                '<div class="mars-form-row">' +
+                field('sr_rating','Рейтинг (1-5)',data.rating||'5','number') +
+                field('sr_max','Максимум',data.max||'5','number') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('sr_color','Цвят',data.color||'#fbbf24','color') +
+                field('sr_size','Размер (px)',data.size||'24','number') +
+                '</div>' +
+                field('sr_label','Етикет (по избор)',data.label||'') +
+                selectField('sr_interactive','Интерактивен',[['false','Не'],['true','Да']],data.interactive||'false') +
+                selectField('sr_align','Подравняване',[['center','Център'],['flex-start','Ляво'],['flex-end','Дясно']],data.align||'center') +
+                commonHTML(data)
+            );
+        } else if (type === 'mars_image_hotspot') {
+            body.html(
+                '<div class="mars-form-group"><label>Фоново изображение</label><div class="mars-upload-wrapper"><input type="text" id="ih_image" value="'+esc(data.image||'')+'"><button type="button" class="button mars-media-btn">📷 Избери</button></div></div>' +
+                '<p style="color:#666;font-size:12px;">Hotspot точки: JSON масив, напр. [{"x":30,"y":50,"title":"Заглавие","text":"Описание","color":"#0073aa"}]</p>' +
+                commonHTML(data)
+            );
+            $("#mars-tinymce-container").show();
+            setTimeout(function() {
+                var txt = data._content ? b64_to_utf8(data._content) : '[{"x":30,"y":40,"title":"Точка 1","text":"Описание тук","color":"#0073aa"},{"x":70,"y":60,"title":"Точка 2","text":"Друго описание","color":"#ef4444"}]';
+                if (typeof tinymce !== 'undefined' && tinymce.get('mars_hidden_editor')) tinymce.get('mars_hidden_editor').setContent(txt);
+                else $("#mars_hidden_editor").val(txt);
+            }, 100);
+        } else if (type === 'mars_toc') {
+            body.html(
+                field('toc_title','Заглавие',data.title||'Съдържание') +
+                '<div class="mars-form-row">' +
+                selectField('toc_style','Стил',[['boxed','Кутия'],['minimal','Минимален'],['sidebar','Странично']],data.style||'boxed') +
+                selectField('toc_collapsible','Сгъваемо',[['true','Да'],['false','Не']],data.collapsible||'true') +
+                '</div>' +
+                '<div class="mars-form-row">' +
+                field('toc_bg','Фон',data.bg_color||'#f8f9fa','color') +
+                field('toc_accent','Акцент',data.accent_color||'#0073aa','color') +
+                '</div>' +
+                commonHTML(data)
+            );
         }
 
         $('#mars-modal-settings').css('display','flex');
@@ -791,7 +994,7 @@ jQuery(document).ready(function($) {
         } else if (type === 'mars_button') {
             attsStr = 'text="'+v('btn_text')+'" url="'+v('btn_url')+'" target="'+v('btn_target')+'" color="'+v('btn_color')+'" text_color="'+v('btn_text_color')+'" size="'+v('btn_size')+'" style="'+v('btn_style')+'" icon="'+v('btn_icon')+'" align="'+v('btn_align')+'" '+common;
         } else if (type === 'mars_image') {
-            attsStr = 'url="'+v('img_url')+'" link="'+v('img_link')+'" link_target="'+v('img_link_target'||'_self')+'" align="'+v('img_align')+'" img_style="'+v('img_style')+'" alt="'+v('img_alt')+'" width="'+v('img_width')+'" '+common;
+            attsStr = 'url="'+v('img_url')+'" link="'+v('img_link')+'" link_target="'+v('img_link_target')+'" align="'+v('img_align')+'" img_style="'+v('img_style')+'" alt="'+v('img_alt')+'" width="'+v('img_width')+'" '+common;
         } else if (type === 'mars_spacer') {
             attsStr = 'height="'+v('spc_height')+'" '+common;
         } else if (type === 'mars_divider') {
@@ -853,6 +1056,38 @@ jQuery(document).ready(function($) {
             attsStr = 'before_image="'+v('ba_before_image')+'" after_image="'+v('ba_after_image')+'" before_label="'+v('ba_before_label')+'" after_label="'+v('ba_after_label')+'" height="'+v('ba_height')+'" '+common;
         } else if (type === 'mars_separator_text') {
             attsStr = 'text="'+v('st_text')+'" icon="'+v('st_icon')+'" color="'+v('st_color')+'" text_color="'+v('st_text_color')+'" thickness="'+v('st_thickness')+'" style="'+v('st_style')+'" '+common;
+        } else if (type === 'mars_countdown') {
+            attsStr = 'date="'+v('cd_date')+'" title="'+v('cd_title')+'" bg_color="'+v('cd_bg')+'" text_color="'+v('cd_text_color')+'" label_color="'+v('cd_label_color')+'" accent_color="'+v('cd_accent')+'" size="'+v('cd_size')+'" expired_text="'+v('cd_expired_text')+'" '+common;
+        } else if (type === 'mars_stats_counter') {
+            attsStr = 'number1="'+v('sc_num1')+'" label1="'+v('sc_label1')+'" suffix1="'+v('sc_suffix1')+'" prefix1="'+v('sc_prefix1')+'" number2="'+v('sc_num2')+'" label2="'+v('sc_label2')+'" number3="'+v('sc_num3')+'" label3="'+v('sc_label3')+'" number4="'+v('sc_num4')+'" label4="'+v('sc_label4')+'" color="'+v('sc_color')+'" duration="'+v('sc_duration')+'" columns="'+v('sc_columns')+'" '+common;
+        } else if (type === 'mars_testimonial_carousel') {
+            var tcItems = [];
+            $('.mars-testimonial-item').each(function() {
+                tcItems.push({name:$(this).find('.tc-name').val(),text:$(this).find('.tc-text').val(),role:$(this).find('.tc-role').val(),rating:$(this).find('.tc-rating').val(),image:$(this).find('.tc-image').val()});
+            });
+            contentStr = utf8_to_b64(JSON.stringify(tcItems));
+            attsStr = 'autoplay="'+v('tc_autoplay')+'" style="'+v('tc_style')+'" bg_color="'+v('tc_bg')+'" accent_color="'+v('tc_accent')+'" '+common;
+        } else if (type === 'mars_gallery_grid') {
+            attsStr = 'images="'+v('gg_images')+'" columns="'+v('gg_columns')+'" gap="'+v('gg_gap')+'" lightbox="'+v('gg_lightbox')+'" hover_effect="'+v('gg_hover')+'" ratio="'+v('gg_ratio')+'" '+common;
+        } else if (type === 'mars_faq') {
+            var faqItems = [];
+            $('.mars-faq-item').each(function() {
+                faqItems.push({q:$(this).find('.fq-question').val(),a:$(this).find('.fq-answer').val()});
+            });
+            contentStr = utf8_to_b64(JSON.stringify(faqItems));
+            attsStr = 'style="'+v('fq_style')+'" accent_color="'+v('fq_accent')+'" schema="'+v('fq_schema')+'" '+common;
+        } else if (type === 'mars_animated_text') {
+            attsStr = 'prefix="'+v('at_prefix')+'" words="'+v('at_words')+'" suffix="'+v('at_suffix')+'" color="'+v('at_color')+'" font_size="'+v('at_font_size')+'" speed="'+v('at_speed')+'" pause="'+v('at_pause')+'" align="'+v('at_align')+'" '+common;
+        } else if (type === 'mars_logo_carousel') {
+            attsStr = 'images="'+v('lc_images')+'" height="'+v('lc_height')+'" speed="'+v('lc_speed')+'" grayscale="'+v('lc_grayscale')+'" bg_color="'+v('lc_bg')+'" '+common;
+        } else if (type === 'mars_star_rating') {
+            attsStr = 'rating="'+v('sr_rating')+'" max="'+v('sr_max')+'" color="'+v('sr_color')+'" size="'+v('sr_size')+'" label="'+v('sr_label')+'" interactive="'+v('sr_interactive')+'" align="'+v('sr_align')+'" '+common;
+        } else if (type === 'mars_image_hotspot') {
+            attsStr = 'image="'+v('ih_image')+'" '+common;
+            var html = (typeof tinymce !== 'undefined' && tinymce.get('mars_hidden_editor') && !tinymce.get('mars_hidden_editor').isHidden()) ? tinymce.get('mars_hidden_editor').getContent() : $('#mars_hidden_editor').val();
+            contentStr = utf8_to_b64(html);
+        } else if (type === 'mars_toc') {
+            attsStr = 'title="'+v('toc_title')+'" style="'+v('toc_style')+'" collapsible="'+v('toc_collapsible')+'" bg_color="'+v('toc_bg')+'" accent_color="'+v('toc_accent')+'" '+common;
         }
 
 
@@ -873,6 +1108,22 @@ jQuery(document).ready(function($) {
 
         $('.mars-modal-overlay').hide();
         autoSyncBuilder();
+    });
+
+    /* ==== ADD TESTIMONIAL/FAQ ITEMS ==== */
+    $(document).on('click', '#mars-add-testimonial', function() {
+        $('#mars-testimonial-list').append('<div class="mars-testimonial-item" style="background:#f9fafb;padding:12px;border-radius:8px;margin-bottom:10px;border:1px solid #e5e7eb;">' +
+            '<div class="mars-form-row"><div class="mars-form-group" style="flex:1;"><label>Име</label><input type="text" class="tc-name" value=""></div><div class="mars-form-group" style="flex:1;"><label>Позиция</label><input type="text" class="tc-role" value=""></div></div>' +
+            '<div class="mars-form-group"><label>Текст</label><textarea class="tc-text" rows="2" style="width:100%;"></textarea></div>' +
+            '<div class="mars-form-row"><div class="mars-form-group" style="flex:1;"><label>Рейтинг (1-5)</label><input type="number" class="tc-rating" min="1" max="5" value="5"></div><div class="mars-form-group" style="flex:1;"><label>Снимка URL</label><input type="text" class="tc-image" value=""></div></div>' +
+            '<button type="button" class="button" onclick="jQuery(this).closest(\x27.mars-testimonial-item\x27).remove();" style="color:#dc2626;">✕ Премахни</button></div>');
+    });
+
+    $(document).on('click', '#mars-add-faq', function() {
+        $('#mars-faq-list').append('<div class="mars-faq-item" style="background:#f9fafb;padding:12px;border-radius:8px;margin-bottom:10px;border:1px solid #e5e7eb;">' +
+            '<div class="mars-form-group"><label>Въпрос</label><input type="text" class="fq-question" value="" style="width:100%;"></div>' +
+            '<div class="mars-form-group"><label>Отговор</label><textarea class="fq-answer" rows="2" style="width:100%;"></textarea></div>' +
+            '<button type="button" class="button" onclick="jQuery(this).closest(\x27.mars-faq-item\x27).remove();" style="color:#dc2626;">✕ Премахни</button></div>');
     });
 
     /* ============================

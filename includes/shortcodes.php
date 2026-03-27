@@ -777,3 +777,385 @@ function marsislav_pb_shortcode_separator_text( $atts ) {
 
     return "<div class='{$wrapper_class}' style='display:flex;align-items:center;margin:25px 0;'><span style='{$line_style}'></span>{$center_html}<span style='{$line_style}'></span></div>";
 }
+
+
+/* ===================== COUNTDOWN TIMER ===================== */
+function marsislav_pb_shortcode_countdown( $atts ) {
+    $atts = shortcode_atts([
+        'date'           => '',
+        'title'          => '',
+        'bg_color'       => '#1f2937',
+        'text_color'     => '#ffffff',
+        'label_color'    => '#9ca3af',
+        'accent_color'   => '#3b82f6',
+        'size'           => 'medium',
+        'expired_text'   => 'Времето изтече!',
+        'css_animation'  => 'none',
+        'el_class'       => '',
+    ], $atts);
+
+    if (empty($atts['date'])) return '<p style="color:red;">Задай целева дата за обратното броене.</p>';
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-countdown');
+    $id = 'mars-cd-' . wp_unique_id();
+    $sizes = ['small'=>['num'=>'28px','label'=>'11px','pad'=>'12px 16px','gap'=>'8px'],
+              'medium'=>['num'=>'42px','label'=>'13px','pad'=>'16px 24px','gap'=>'12px'],
+              'large'=>['num'=>'56px','label'=>'15px','pad'=>'20px 32px','gap'=>'16px']];
+    $s = $sizes[$atts['size']] ?? $sizes['medium'];
+
+    $title_html = !empty($atts['title']) ? "<div style='text-align:center;margin-bottom:16px;font-size:22px;font-weight:700;color:" . esc_attr($atts['text_color']) . ";'>" . esc_html($atts['title']) . "</div>" : '';
+
+    $labels = ['Дни','Часа','Минути','Секунди'];
+    $fields = ['days','hours','minutes','seconds'];
+    $boxes = '';
+    foreach ($fields as $i => $f) {
+        $boxes .= "<div style='background:" . esc_attr($atts['bg_color']) . ";padding:{$s['pad']};border-radius:12px;text-align:center;min-width:70px;border:1px solid " . esc_attr($atts['accent_color']) . "33;'>" .
+            "<div class='mars-cd-{$f}' style='font-size:{$s['num']};font-weight:800;color:" . esc_attr($atts['text_color']) . ";line-height:1.1;font-variant-numeric:tabular-nums;'>00</div>" .
+            "<div style='font-size:{$s['label']};color:" . esc_attr($atts['label_color']) . ";margin-top:4px;text-transform:uppercase;letter-spacing:1px;'>{$labels[$i]}</div>" .
+            "</div>";
+    }
+
+    return "<div class='{$wrapper_class}' id='{$id}' data-date='" . esc_attr($atts['date']) . "' data-expired='" . esc_attr($atts['expired_text']) . "' style='margin:20px 0;'>" .
+        $title_html .
+        "<div style='display:flex;justify-content:center;gap:{$s['gap']};flex-wrap:wrap;'>{$boxes}</div></div>";
+}
+
+/* ===================== STATS COUNTER ===================== */
+function marsislav_pb_shortcode_stats_counter( $atts ) {
+    $atts = shortcode_atts([
+        'number1' => '', 'label1' => '', 'suffix1' => '', 'prefix1' => '',
+        'number2' => '', 'label2' => '', 'number3' => '', 'label3' => '',
+        'number4' => '', 'label4' => '',
+        'color'    => '#0073aa',
+        'duration' => '2000',
+        'columns'  => '4',
+        'css_animation' => 'none',
+        'el_class'      => '',
+    ], $atts);
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-stats-counter');
+    $cols = (int)$atts['columns'];
+    $items = '';
+    for ($i = 1; $i <= 4; $i++) {
+        $num = $atts["number{$i}"];
+        if (empty($num)) continue;
+        $label = $atts["label{$i}"];
+        $prefix = ($i === 1) ? $atts['prefix1'] : '';
+        $suffix = ($i === 1) ? $atts['suffix1'] : '';
+        $items .= "<div style='flex:1;min-width:120px;text-align:center;padding:20px;'>" .
+            "<div class='mars-stat-num' data-target='" . esc_attr($num) . "' data-duration='" . esc_attr($atts['duration']) . "' style='font-size:42px;font-weight:800;color:" . esc_attr($atts['color']) . ";line-height:1.1;font-variant-numeric:tabular-nums;'>" .
+            esc_html($prefix) . "0" . esc_html($suffix) . "</div>" .
+            "<div style='font-size:15px;color:#6b7280;margin-top:8px;font-weight:500;'>" . esc_html($label) . "</div></div>";
+    }
+
+    return "<div class='{$wrapper_class}' data-prefix='" . esc_attr($atts['prefix1']) . "' data-suffix='" . esc_attr($atts['suffix1']) . "' style='display:flex;flex-wrap:wrap;justify-content:center;margin:30px 0;gap:10px;'>{$items}</div>";
+}
+
+/* ===================== TESTIMONIAL CAROUSEL ===================== */
+function marsislav_pb_shortcode_testimonial_carousel( $atts, $content = null ) {
+    $atts = shortcode_atts([
+        'autoplay'     => '5000',
+        'style'        => 'cards',
+        'bg_color'     => '#f8f9fa',
+        'accent_color' => '#f59e0b',
+        'css_animation'=> 'none',
+        'el_class'     => '',
+    ], $atts);
+
+    $decoded = marsislav_pb_decode_content($content);
+    $items = json_decode($decoded, true);
+    if (empty($items)) return '';
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-testimonial-carousel');
+    $id = 'mars-tc-' . wp_unique_id();
+    $accent = esc_attr($atts['accent_color']);
+
+    $slides_html = '';
+    foreach ($items as $idx => $item) {
+        $stars = '';
+        $rating = (int)($item['rating'] ?? 5);
+        for ($s = 0; $s < 5; $s++) $stars .= $s < $rating ? "<span style='color:{$accent};'>★</span>" : "<span style='color:#d1d5db;'>★</span>";
+
+        $img_html = !empty($item['image']) ?
+            "<img src='" . esc_url($item['image']) . "' style='width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;' alt='" . esc_attr($item['name'] ?? '') . "'>" :
+            "<div style='width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,{$accent}," . esc_attr($atts['bg_color']) . ");margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;'>" . mb_substr($item['name'] ?? 'К', 0, 1) . "</div>";
+
+        $display = $idx === 0 ? 'block' : 'none';
+        $slides_html .= "<div class='mars-tc-slide' style='display:{$display};text-align:center;padding:30px;'>" .
+            $img_html .
+            "<div style='font-size:16px;line-height:1.6;color:#374151;font-style:italic;margin:15px 0;'>&ldquo;" . esc_html($item['text'] ?? '') . "&rdquo;</div>" .
+            "<div style='font-size:14px;'>{$stars}</div>" .
+            "<div style='font-weight:700;color:#1f2937;margin-top:10px;'>" . esc_html($item['name'] ?? '') . "</div>" .
+            (!empty($item['role']) ? "<div style='font-size:13px;color:#6b7280;'>" . esc_html($item['role']) . "</div>" : '') .
+            "</div>";
+    }
+
+    $dots_html = '';
+    if (count($items) > 1) {
+        $dots_html = "<div style='display:flex;justify-content:center;gap:8px;padding:15px;'>";
+        foreach ($items as $i => $it) {
+            $active = $i === 0 ? "background:{$accent};" : "background:#d1d5db;";
+            $dots_html .= "<button class='mars-tc-dot' data-idx='{$i}' style='width:10px;height:10px;border-radius:50%;border:none;cursor:pointer;{$active}transition:all 0.3s;'></button>";
+        }
+        $dots_html .= "</div>";
+    }
+
+    return "<div class='{$wrapper_class}' id='{$id}' data-autoplay='" . esc_attr($atts['autoplay']) . "' data-accent='{$accent}' style='background:" . esc_attr($atts['bg_color']) . ";border-radius:12px;overflow:hidden;margin:25px 0;'>{$slides_html}{$dots_html}</div>";
+}
+
+/* ===================== GALLERY GRID ===================== */
+function marsislav_pb_shortcode_gallery_grid( $atts ) {
+    $atts = shortcode_atts([
+        'images'       => '',
+        'columns'      => '3',
+        'gap'          => '10',
+        'lightbox'     => 'true',
+        'hover_effect' => 'zoom',
+        'ratio'        => 'square',
+        'css_animation'=> 'none',
+        'el_class'     => '',
+    ], $atts);
+
+    if (empty($atts['images'])) return '<p style="color:#999;text-align:center;">Добави изображения за галерията.</p>';
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-gallery-grid');
+    $id = 'mars-gg-' . wp_unique_id();
+    $images = explode(',', $atts['images']);
+    $cols = (int)$atts['columns'];
+    $gap = (int)$atts['gap'];
+    $ratios = ['square'=>'1/1','landscape'=>'4/3','portrait'=>'3/4','auto'=>'auto'];
+    $ratio = $ratios[$atts['ratio']] ?? '1/1';
+    $hover = esc_attr($atts['hover_effect']);
+
+    $items_html = '';
+    foreach ($images as $img) {
+        $url = esc_url(trim($img));
+        if (empty($url)) continue;
+        $hover_style = $hover === 'zoom' ? 'transform:scale(1.08);' : ($hover === 'fade' ? 'opacity:0.7;' : '');
+        $tag = ($atts['lightbox'] === 'true') ? 'a' : 'div';
+        $href = ($atts['lightbox'] === 'true') ? " href='{$url}' data-lightbox='{$id}'" : '';
+        $items_html .= "<{$tag}{$href} class='mars-gg-item' style='overflow:hidden;border-radius:8px;aspect-ratio:{$ratio};'>" .
+            "<img src='{$url}' style='width:100%;height:100%;object-fit:cover;display:block;transition:all 0.4s ease;' " .
+            "onmouseover=\"this.style.cssText+='{$hover_style}'\" onmouseout=\"this.style.cssText=this.style.cssText.replace('{$hover_style}','');\" loading='lazy' alt=''>" .
+            "</{$tag}>";
+    }
+
+    return "<div class='{$wrapper_class}' id='{$id}' style='display:grid;grid-template-columns:repeat({$cols},1fr);gap:{$gap}px;margin:20px 0;'>{$items_html}</div>";
+}
+
+/* ===================== FAQ WITH SEO SCHEMA ===================== */
+function marsislav_pb_shortcode_faq( $atts, $content = null ) {
+    $atts = shortcode_atts([
+        'style'        => 'default',
+        'accent_color' => '#0073aa',
+        'schema'       => 'true',
+        'css_animation'=> 'none',
+        'el_class'     => '',
+    ], $atts);
+
+    $decoded = marsislav_pb_decode_content($content);
+    $items = json_decode($decoded, true);
+    if (empty($items)) return '';
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-faq');
+    $id = 'mars-faq-' . wp_unique_id();
+    $accent = esc_attr($atts['accent_color']);
+
+    $style_map = [
+        'default'   => 'border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px;overflow:hidden;',
+        'bordered'  => 'border:2px solid ' . $accent . '22;border-radius:10px;margin-bottom:10px;overflow:hidden;',
+        'separated' => 'border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin-bottom:12px;',
+    ];
+    $item_style = $style_map[$atts['style']] ?? $style_map['default'];
+
+    $faq_html = '';
+    foreach ($items as $idx => $item) {
+        $q = esc_html($item['q'] ?? '');
+        $a = esc_html($item['a'] ?? '');
+        $faq_html .= "<div class='mars-faq-item-wrap' style='{$item_style}'>" .
+            "<div class='mars-faq-question' style='padding:14px 18px;cursor:pointer;font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center;color:#1f2937;transition:background 0.2s;' " .
+            "onclick=\"var a=this.nextElementSibling;var ic=this.querySelector('.mars-faq-icon');if(a.style.maxHeight&&a.style.maxHeight!=='0px'){a.style.maxHeight='0px';a.style.paddingTop='0';a.style.paddingBottom='0';ic.textContent='+';}else{a.style.maxHeight=a.scrollHeight+'px';a.style.paddingTop='14px';a.style.paddingBottom='14px';ic.textContent='−';}\">" .
+            "<span>{$q}</span><span class='mars-faq-icon' style='font-size:20px;font-weight:700;color:{$accent};min-width:24px;text-align:center;transition:transform 0.3s;'>+</span></div>" .
+            "<div class='mars-faq-answer' style='max-height:0;overflow:hidden;padding:0 18px;font-size:14px;line-height:1.7;color:#4b5563;transition:all 0.35s ease;'>{$a}</div></div>";
+    }
+
+    $schema_html = '';
+    if ($atts['schema'] === 'true') {
+        $schema_items = [];
+        foreach ($items as $item) {
+            $schema_items[] = [
+                '@type' => 'Question',
+                'name' => $item['q'] ?? '',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $item['a'] ?? '',
+                ],
+            ];
+        }
+        $schema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $schema_items,
+        ];
+        $schema_html = "<script type='application/ld+json'>" . wp_json_encode($schema, JSON_UNESCAPED_UNICODE) . "</script>";
+    }
+
+    return "<div class='{$wrapper_class}' id='{$id}' style='margin:25px 0;'>{$faq_html}</div>{$schema_html}";
+}
+
+/* ===================== ANIMATED TEXT (TYPING) ===================== */
+function marsislav_pb_shortcode_animated_text( $atts ) {
+    $atts = shortcode_atts([
+        'prefix'        => '',
+        'words'         => 'Иновативни,Креативни,Мощни',
+        'suffix'        => '',
+        'color'         => '#0073aa',
+        'font_size'     => '42px',
+        'speed'         => '100',
+        'pause'         => '2000',
+        'align'         => 'center',
+        'css_animation' => 'none',
+        'el_class'      => '',
+    ], $atts);
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-animated-text');
+    $words_array = array_map('trim', explode(',', $atts['words']));
+    $words_json = wp_json_encode($words_array);
+
+    return "<div class='{$wrapper_class}' data-words='" . esc_attr($words_json) . "' data-speed='" . esc_attr($atts['speed']) . "' data-pause='" . esc_attr($atts['pause']) . "' style='text-align:" . esc_attr($atts['align']) . ";font-size:" . esc_attr($atts['font_size']) . ";font-weight:700;margin:20px 0;'>" .
+        ( !empty($atts['prefix']) ? "<span class='mars-typing-prefix'>" . esc_html($atts['prefix']) . " </span>" : '' ) .
+        "<span class='mars-typing-text' style='color:" . esc_attr($atts['color']) . ";border-right:3px solid " . esc_attr($atts['color']) . ";padding-right:4px;'>" . esc_html($words_array[0]) . "</span>" .
+        ( !empty($atts['suffix']) ? "<span class='mars-typing-suffix'> " . esc_html($atts['suffix']) . "</span>" : '' ) .
+        "</div>";
+}
+
+/* ===================== LOGO CAROUSEL ===================== */
+function marsislav_pb_shortcode_logo_carousel( $atts ) {
+    $atts = shortcode_atts([
+        'images'        => '',
+        'height'        => '80px',
+        'speed'         => '30',
+        'grayscale'     => 'true',
+        'bg_color'      => '',
+        'padding'       => '30px 0',
+        'css_animation' => 'none',
+        'el_class'      => '',
+    ], $atts);
+
+    if ( empty($atts['images']) ) return '';
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-logo-carousel');
+    $images = array_map('trim', explode(',', $atts['images']));
+    $grayscale_class = ($atts['grayscale'] === 'true') ? ' mars-logo-grayscale' : '';
+    $bg_style = !empty($atts['bg_color']) ? 'background:' . esc_attr($atts['bg_color']) . ';' : '';
+
+    $out = "<div class='{$wrapper_class}{$grayscale_class}' data-scroll-speed='" . esc_attr($atts['speed']) . "' style='{$bg_style}padding:" . esc_attr($atts['padding']) . ";overflow:hidden;'>";
+    $out .= "<div class='mars-logo-track' style='display:flex;align-items:center;gap:60px;white-space:nowrap;'>";
+    foreach ($images as $img) {
+        $out .= "<img src='" . esc_url($img) . "' style='height:" . esc_attr($atts['height']) . ";width:auto;object-fit:contain;flex-shrink:0;' alt='Logo' />";
+    }
+    $out .= "</div></div>";
+    return $out;
+}
+
+/* ===================== STAR RATING ===================== */
+function marsislav_pb_shortcode_star_rating( $atts ) {
+    $atts = shortcode_atts([
+        'rating'        => '5',
+        'max'           => '5',
+        'size'          => '24',
+        'color'         => '#fbbf24',
+        'inactive_color'=> '#d1d5db',
+        'label'         => '',
+        'align'         => 'center',
+        'interactive'   => 'false',
+        'css_animation' => 'none',
+        'el_class'      => '',
+    ], $atts);
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-star-rating');
+    $rating = (float)$atts['rating'];
+    $max = (int)$atts['max'];
+    $size = (int)$atts['size'];
+
+    $stars_html = '';
+    for ($i = 1; $i <= $max; $i++) {
+        $active = ($i <= $rating) ? ' active' : '';
+        $color = ($i <= $rating) ? $atts['color'] : $atts['inactive_color'];
+        $stars_html .= "<span class='mars-rate-star{$active}' style='font-size:{$size}px;color:{$color};cursor:" . ($atts['interactive'] === 'true' ? 'pointer' : 'default') . ";transition:color 0.2s;'>★</span>";
+    }
+
+    $label_html = !empty($atts['label']) ? "<span class='mars-rating-label' style='margin-left:10px;font-size:14px;color:#6b7280;'>" . esc_html($atts['label']) . "</span>" : '';
+    $interactive = ($atts['interactive'] === 'true') ? ' data-interactive="true"' : '';
+
+    return "<div class='{$wrapper_class}'{$interactive} style='text-align:" . esc_attr($atts['align']) . ";margin:15px 0;display:flex;align-items:center;justify-content:" . esc_attr($atts['align']) . ";gap:2px;'>{$stars_html}{$label_html}" .
+        ($atts['interactive'] === 'true' ? "<input type='hidden' class='mars-rating-value' value='" . esc_attr($atts['rating']) . "'>" : '') .
+        "</div>";
+}
+
+/* ===================== IMAGE HOTSPOT ===================== */
+function marsislav_pb_shortcode_image_hotspot( $atts, $content = null ) {
+    $atts = shortcode_atts([
+        'image'         => '',
+        'hotspots'      => '[]',
+        'css_animation' => 'none',
+        'el_class'      => '',
+    ], $atts);
+
+    if ( empty($atts['image']) ) return '';
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-image-hotspot');
+    $spots = json_decode($atts['hotspots'], true);
+    if (!$spots || !is_array($spots)) {
+        $spots = json_decode(marsislav_pb_decode_content($content), true);
+    }
+    if (!$spots || !is_array($spots)) $spots = [];
+
+    $out = "<div class='{$wrapper_class}' style='position:relative;display:inline-block;max-width:100%;'>";
+    $out .= "<img src='" . esc_url($atts['image']) . "' style='width:100%;display:block;border-radius:8px;' alt='Hotspot image' />";
+
+    foreach ($spots as $spot) {
+        $x = isset($spot['x']) ? floatval($spot['x']) : 50;
+        $y = isset($spot['y']) ? floatval($spot['y']) : 50;
+        $title = isset($spot['title']) ? $spot['title'] : '';
+        $text = isset($spot['text']) ? $spot['text'] : '';
+        $color = isset($spot['color']) ? $spot['color'] : '#0073aa';
+
+        $out .= "<div class='mars-hotspot-point' style='position:absolute;left:{$x}%;top:{$y}%;transform:translate(-50%,-50%);z-index:2;'>";
+        $out .= "<span class='mars-hotspot-dot' style='display:block;width:20px;height:20px;border-radius:50%;background:" . esc_attr($color) . ";cursor:pointer;position:relative;box-shadow:0 0 0 4px rgba(255,255,255,0.6),0 2px 10px rgba(0,0,0,0.2);'>";
+        $out .= "<span class='mars-hotspot-pulse' style='position:absolute;width:100%;height:100%;border-radius:50%;background:" . esc_attr($color) . ";opacity:0.4;animation:marsHotspotPulse 2s infinite;'></span>";
+        $out .= "</span>";
+        $out .= "<div class='mars-hotspot-tooltip' style='display:none;position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:12px 16px;border-radius:8px;min-width:180px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,0.2);z-index:10;'>";
+        if (!empty($title)) $out .= "<strong style='display:block;margin-bottom:4px;font-size:14px;'>" . esc_html($title) . "</strong>";
+        if (!empty($text)) $out .= "<span style='opacity:0.85;line-height:1.4;'>" . esc_html($text) . "</span>";
+        $out .= "<span style='position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:12px;height:12px;background:#1f2937;transform:translateX(-50%) rotate(45deg);'></span>";
+        $out .= "</div></div>";
+    }
+
+    $out .= "</div>";
+    return $out;
+}
+
+/* ===================== TABLE OF CONTENTS ===================== */
+function marsislav_pb_shortcode_toc( $atts ) {
+    $atts = shortcode_atts([
+        'title'         => 'Съдържание',
+        'style'         => 'boxed',
+        'bg_color'      => '#f8f9fa',
+        'border_color'  => '#e5e7eb',
+        'accent_color'  => '#0073aa',
+        'collapsible'   => 'true',
+        'css_animation' => 'none',
+        'el_class'      => '',
+    ], $atts);
+
+    $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-toc mars-toc-' . esc_attr($atts['style']));
+    $collapse_attr = ($atts['collapsible'] === 'true') ? ' data-collapsible="true"' : '';
+
+    return "<div class='{$wrapper_class}'{$collapse_attr} style='background:" . esc_attr($atts['bg_color']) . ";border:1px solid " . esc_attr($atts['border_color']) . ";border-radius:8px;padding:20px 25px;margin:25px 0;'>" .
+        "<div class='mars-toc-header' style='display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:15px;'>" .
+        "<h4 style='margin:0;font-size:16px;color:#1f2937;'><span style='color:" . esc_attr($atts['accent_color']) . ";margin-right:8px;'>☰</span>" . esc_html($atts['title']) . "</h4>" .
+        ($atts['collapsible'] === 'true' ? "<span class='mars-toc-toggle' style='font-size:12px;color:#6b7280;cursor:pointer;'>▼</span>" : '') .
+        "</div>" .
+        "<nav class='mars-toc-list' style='border-top:1px solid " . esc_attr($atts['border_color']) . ";padding-top:12px;'>" .
+        "<p style='color:#999;font-size:12px;font-style:italic;'>Съдържанието се генерира автоматично от заглавията на страницата.</p>" .
+        "</nav></div>";
+}

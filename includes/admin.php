@@ -105,6 +105,28 @@ function marsislav_pb_admin_modals() {
                 </div>
             </div>
 
+
+            <div class="mars-elements-category">
+                <div class="mars-cat-label">Премиум</div>
+                <div class="mars-grid-elements">
+                    <div class="mars-el-card" data-type="mars_countdown"><span class="dashicons dashicons-clock"></span>Обратно Броене</div>
+                    <div class="mars-el-card" data-type="mars_stats_counter"><span class="dashicons dashicons-chart-area"></span>Статистика</div>
+                    <div class="mars-el-card" data-type="mars_testimonial_carousel"><span class="dashicons dashicons-slides"></span>Отзиви Карусел</div>
+                    <div class="mars-el-card" data-type="mars_gallery_grid"><span class="dashicons dashicons-format-gallery"></span>Галерия Грид</div>
+                    <div class="mars-el-card" data-type="mars_faq"><span class="dashicons dashicons-editor-help"></span>FAQ (SEO)</div>
+                </div>
+            </div>
+
+            <div class="mars-elements-category">
+                <div class="mars-cat-label">Нови (v13)</div>
+                <div class="mars-grid-elements">
+                    <div class="mars-el-card" data-type="mars_animated_text"><span class="dashicons dashicons-editor-textcolor"></span>Анимиран Текст</div>
+                    <div class="mars-el-card" data-type="mars_logo_carousel"><span class="dashicons dashicons-screenoptions"></span>Лого Карусел</div>
+                    <div class="mars-el-card" data-type="mars_star_rating"><span class="dashicons dashicons-star-filled"></span>Рейтинг</div>
+                    <div class="mars-el-card" data-type="mars_image_hotspot"><span class="dashicons dashicons-location"></span>Изображение Hotspot</div>
+                    <div class="mars-el-card" data-type="mars_toc"><span class="dashicons dashicons-list-view"></span>Съдържание (TOC)</div>
+                </div>
+            </div>
         </div>
     </div>
 

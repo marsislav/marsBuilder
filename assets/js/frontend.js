@@ -138,6 +138,15 @@ document.addEventListener('DOMContentLoaded', function () {
         var before = container.querySelector('.mars-ba-before');
         if (!slider || !before) return;
 
+        var img = before.querySelector('img');
+
+        // Ensure before-image always fills container width (fixes PHP hardcoded width)
+        function syncImageWidth() {
+            if (img) img.style.width = container.offsetWidth + 'px';
+        }
+        syncImageWidth();
+        window.addEventListener('resize', syncImageWidth);
+
         var isDragging = false;
         function updatePosition(x) {
             var rect = container.getBoundingClientRect();
@@ -145,14 +154,13 @@ document.addEventListener('DOMContentLoaded', function () {
             var pct = pos * 100;
             before.style.width = pct + '%';
             slider.style.left = pct + '%';
-            var img = before.querySelector('img');
-            if (img) img.style.width = rect.width + 'px';
+            syncImageWidth();
         }
         slider.addEventListener('mousedown', function(e) { isDragging = true; e.preventDefault(); });
         document.addEventListener('mousemove', function(e) { if (isDragging) updatePosition(e.clientX); });
         document.addEventListener('mouseup', function() { isDragging = false; });
-        slider.addEventListener('touchstart', function(e) { isDragging = true; });
-        document.addEventListener('touchmove', function(e) { if (isDragging) updatePosition(e.touches[0].clientX); });
+        slider.addEventListener('touchstart', function(e) { isDragging = true; e.preventDefault(); }, {passive: false});
+        document.addEventListener('touchmove', function(e) { if (isDragging) { e.preventDefault(); updatePosition(e.touches[0].clientX); } }, {passive: false});
         document.addEventListener('touchend', function() { isDragging = false; });
     });
 
@@ -280,20 +288,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     /* === FAQ TOGGLE === */
-    document.querySelectorAll('.mars-faq-question').forEach(function(q) {
-        q.addEventListener('click', function() {
-            var item = this.parentElement;
-            var isActive = item.classList.contains('active');
-            item.parentElement.querySelectorAll('.mars-faq-item').forEach(function(el) {
-                el.classList.remove('active');
-                el.querySelector('.mars-faq-answer').style.display = 'none';
-            });
-            if (!isActive) {
-                item.classList.add('active');
-                item.querySelector('.mars-faq-answer').style.display = 'block';
-            }
-        });
-    });
+    /* FAQ uses inline onclick handlers in PHP shortcode output - no JS needed here */
 
     /* === ANIMATED TEXT (TYPING EFFECT) === */
     document.querySelectorAll('.mars-animated-text').forEach(function(el) {
@@ -339,16 +334,22 @@ document.addEventListener('DOMContentLoaded', function () {
         var clone = track.innerHTML;
         track.innerHTML += clone;
         var pos = 0;
-        var halfWidth = track.scrollWidth / 2;
-        function animate() {
-            pos -= 0.5;
-            if (Math.abs(pos) >= halfWidth) pos = 0;
-            track.style.transform = 'translateX(' + pos + 'px)';
-            requestAnimationFrame(animate);
-        }
-        animate();
-        carousel.addEventListener('mouseenter', function() { track.style.animationPlayState = 'paused'; });
-        carousel.addEventListener('mouseleave', function() { track.style.animationPlayState = 'running'; });
+        var isPaused = false;
+        requestAnimationFrame(function() {
+            var halfWidth = track.scrollWidth / 2;
+            var step = Math.max(0.2, speed / 60);
+            function animate() {
+                if (!isPaused) {
+                    pos -= step;
+                    if (Math.abs(pos) >= halfWidth) pos = 0;
+                    track.style.transform = 'translateX(' + pos + 'px)';
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        });
+        carousel.addEventListener('mouseenter', function() { isPaused = true; });
+        carousel.addEventListener('mouseleave', function() { isPaused = false; });
     });
 
     /* === IMAGE HOTSPOT === */
@@ -383,6 +384,42 @@ document.addEventListener('DOMContentLoaded', function () {
             star.addEventListener('mouseleave', function() {
                 stars.forEach(function(s) { s.classList.remove('hover'); });
             });
+        });
+    });
+
+    /* === TABLE OF CONTENTS - Collapsible + hover + smooth scroll === */
+    document.querySelectorAll('.mars-toc').forEach(function(toc) {
+        var header = toc.querySelector('.mars-toc-header');
+        var nav    = toc.querySelector('.mars-toc-list');
+        var toggle = toc.querySelector('.mars-toc-toggle');
+        if (header && nav && toc.getAttribute('data-collapsible') === 'true') {
+            header.addEventListener('click', function() {
+                var hidden = nav.style.display === 'none';
+                nav.style.display = hidden ? 'block' : 'none';
+                if (toggle) toggle.innerHTML = hidden ? '&#9660;' : '&#9654;';
+            });
+        }
+    });
+
+    document.querySelectorAll('.mars-toc-link').forEach(function(link) {
+        var accent  = link.getAttribute('data-accent') || '#0073aa';
+        var indent  = link.getAttribute('data-indent') || '0px';
+        var indentH = link.getAttribute('data-indent-hover') || '8px';
+        link.addEventListener('mouseenter', function() {
+            this.style.color = accent;
+            this.style.paddingLeft = indentH;
+        });
+        link.addEventListener('mouseleave', function() {
+            this.style.color = '#374151';
+            this.style.paddingLeft = indent;
+        });
+        link.addEventListener('click', function(e) {
+            var target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                e.preventDefault();
+                var top = target.getBoundingClientRect().top + window.pageYOffset - 80;
+                window.scrollTo({ top: top, behavior: 'smooth' });
+            }
         });
     });
 

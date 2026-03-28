@@ -752,7 +752,7 @@ jQuery(document).ready(function($) {
             );
         } else if (type === 'mars_countdown') {
             body.html(
-                field('cd_date','Целева дата','','text','Формат: 2025-12-31 23:59:59') +
+                field('cd_date','Целева дата',data.date||'','text','Формат: 2025-12-31 23:59:59') +
                 field('cd_title','Заглавие (над брояча)',data.title||'') +
                 '<div class="mars-form-row">' +
                 field('cd_bg','Фон на кутиите',data.bg_color||'#1f2937','color') +

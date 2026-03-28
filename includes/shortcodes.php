@@ -8,8 +8,16 @@ function marsislav_pb_frontend_assets() {
 }
 
 function marsislav_pb_clean_wpautop_shortcodes( $content ) {
-    $array = [ '<p>[' => '[', ']</p>' => ']', ']<br />' => ']' ];
-    return strtr( $content, $array );
+    // Remove <p> and <br> tags wrapping shortcodes added by wpautop
+    $array = [
+        '<p>[' => '[', ']</p>' => ']',
+        ']<br />' => ']', ']<br>' => ']',
+        '<p>[mars_' => '[mars_', '[/mars_</p>' => '[/mars_',
+    ];
+    $content = strtr( $content, $array );
+    // Also strip empty <p></p> that wpautop inserts between shortcode blocks
+    $content = preg_replace( '/<p>\s*<\/p>/', '', $content );
+    return $content;
 }
 
 function marsislav_pb_get_wrapper_classes( $atts, $base_class ) {
@@ -25,9 +33,17 @@ function marsislav_pb_get_wrapper_classes( $atts, $base_class ) {
 }
 
 function marsislav_pb_decode_content( $content ) {
-    $clean = strip_tags( $content );
-    $decoded = base64_decode( $clean );
-    return ( $decoded !== false ) ? $decoded : $content;
+    $clean = trim( strip_tags( $content ) );
+    if ( empty( $clean ) ) return '';
+    // Only attempt base64 decode if string looks like valid base64
+    // (contains only base64 chars and is properly padded)
+    if ( preg_match( '/^[A-Za-z0-9+\/=]+$/', $clean ) && strlen( $clean ) % 4 === 0 ) {
+        $decoded = base64_decode( $clean, true ); // strict mode
+        if ( $decoded !== false && mb_check_encoding( $decoded, 'UTF-8' ) ) {
+            return $decoded;
+        }
+    }
+    return $clean;
 }
 
 /* ===================== ROW ===================== */
@@ -691,7 +707,9 @@ function marsislav_pb_shortcode_heading( $atts ) {
         $line_html = "<span style='{$line_style}'></span>";
     }
 
-    return "<div class='{$wrapper_class}' style='margin:20px 0;'><{$tag} style='{$style}margin:0;'>" . esc_html($atts['text']) . "</{$tag}>{$line_html}{$subtitle_html}</div>";
+    // Add id attribute so TOC can link to this heading
+    $heading_id = 'mars-heading-' . sanitize_title( $atts['text'] );
+    return "<div class='{$wrapper_class}' style='margin:20px 0;'><{$tag} id='{$heading_id}' style='{$style}margin:0;'>" . esc_html($atts['text']) . "</{$tag}>{$line_html}{$subtitle_html}</div>";
 }
 
 /* ===================== FLIP BOX ===================== */
@@ -745,7 +763,7 @@ function marsislav_pb_shortcode_before_after( $atts ) {
 
     return "<div class='{$wrapper_class}' id='{$id}' style='position:relative;overflow:hidden;height:{$h}px;border-radius:8px;margin:15px 0;cursor:ew-resize;user-select:none;'>" .
         "<div style='position:absolute;top:0;left:0;width:100%;height:100%;'><img src='" . esc_url($atts['after_image']) . "' style='width:100%;height:100%;object-fit:cover;display:block;' alt='" . esc_attr($atts['after_label']) . "' /></div>" .
-        "<div class='mars-ba-before' style='position:absolute;top:0;left:0;width:50%;height:100%;overflow:hidden;'><img src='" . esc_url($atts['before_image']) . "' style='width:" . ($h * 2) . "px;max-width:none;height:100%;object-fit:cover;display:block;' alt='" . esc_attr($atts['before_label']) . "' /></div>" .
+        "<div class='mars-ba-before' style='position:absolute;top:0;left:0;width:50%;height:100%;overflow:hidden;'><img src='" . esc_url($atts['before_image']) . "' style='width:100%;max-width:none;height:100%;object-fit:cover;display:block;' alt='" . esc_attr($atts['before_label']) . "' /></div>" .
         "<div class='mars-ba-slider' style='position:absolute;top:0;left:50%;width:4px;height:100%;background:#fff;cursor:ew-resize;z-index:2;transform:translateX(-50%);'><div style='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.3);font-size:14px;'>⇔</div></div>" .
         "<span style='position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.6);color:#fff;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:600;z-index:1;'>" . esc_html($atts['before_label']) . "</span>" .
         "<span style='position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.6);color:#fff;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:600;z-index:1;'>" . esc_html($atts['after_label']) . "</span>" .
@@ -927,17 +945,17 @@ function marsislav_pb_shortcode_gallery_grid( $atts ) {
     $ratio = $ratios[$atts['ratio']] ?? '1/1';
     $hover = esc_attr($atts['hover_effect']);
 
+    // Use data-hover attribute so JS can add/remove class safely (avoids inline style injection issues)
+    $hover_class = 'mars-hover-' . $hover;
     $items_html = '';
     foreach ($images as $img) {
         $url = esc_url(trim($img));
         if (empty($url)) continue;
-        $hover_style = $hover === 'zoom' ? 'transform:scale(1.08);' : ($hover === 'fade' ? 'opacity:0.7;' : '');
-        $tag = ($atts['lightbox'] === 'true') ? 'a' : 'div';
-        $href = ($atts['lightbox'] === 'true') ? " href='{$url}' data-lightbox='{$id}'" : '';
-        $items_html .= "<{$tag}{$href} class='mars-gg-item' style='overflow:hidden;border-radius:8px;aspect-ratio:{$ratio};'>" .
-            "<img src='{$url}' style='width:100%;height:100%;object-fit:cover;display:block;transition:all 0.4s ease;' " .
-            "onmouseover=\"this.style.cssText+='{$hover_style}'\" onmouseout=\"this.style.cssText=this.style.cssText.replace('{$hover_style}','');\" loading='lazy' alt=''>" .
-            "</{$tag}>";
+        $lightbox_atts = ($atts['lightbox'] === 'true') ? ' data-lightbox="true" data-full="' . $url . '"' : '';
+        $cursor = ($atts['lightbox'] === 'true') ? 'cursor:zoom-in;' : '';
+        $items_html .= "<div{$lightbox_atts} class='mars-gg-item {$hover_class}' style='overflow:hidden;border-radius:8px;aspect-ratio:{$ratio};{$cursor}'>" .
+            "<img src='{$url}' style='width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s ease,opacity 0.4s ease;' loading='lazy' alt=''>" .
+            "</div>";
     }
 
     return "<div class='{$wrapper_class}' id='{$id}' style='display:grid;grid-template-columns:repeat({$cols},1fr);gap:{$gap}px;margin:20px 0;'>{$items_html}</div>";
@@ -1148,14 +1166,105 @@ function marsislav_pb_shortcode_toc( $atts ) {
     ], $atts);
 
     $wrapper_class = marsislav_pb_get_wrapper_classes($atts, 'mars-toc mars-toc-' . esc_attr($atts['style']));
-    $collapse_attr = ($atts['collapsible'] === 'true') ? ' data-collapsible="true"' : '';
+    $toc_id        = 'mars-toc-' . wp_unique_id();
+    $accent        = esc_attr($atts['accent_color']);
+    $border        = esc_attr($atts['border_color']);
 
-    return "<div class='{$wrapper_class}'{$collapse_attr} style='background:" . esc_attr($atts['bg_color']) . ";border:1px solid " . esc_attr($atts['border_color']) . ";border-radius:8px;padding:20px 25px;margin:25px 0;'>" .
-        "<div class='mars-toc-header' style='display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:15px;'>" .
-        "<h4 style='margin:0;font-size:16px;color:#1f2937;'><span style='color:" . esc_attr($atts['accent_color']) . ";margin-right:8px;'>☰</span>" . esc_html($atts['title']) . "</h4>" .
-        ($atts['collapsible'] === 'true' ? "<span class='mars-toc-toggle' style='font-size:12px;color:#6b7280;cursor:pointer;'>▼</span>" : '') .
-        "</div>" .
-        "<nav class='mars-toc-list' style='border-top:1px solid " . esc_attr($atts['border_color']) . ";padding-top:12px;'>" .
-        "<p style='color:#999;font-size:12px;font-style:italic;'>Съдържанието се генерира автоматично от заглавията на страницата.</p>" .
-        "</nav></div>";
+    // Build TOC by scanning post content for H2-H4 headings
+    $toc_links = '';
+    global $post;
+    if ( $post ) {
+        $raw      = $post->post_content;
+        $headings = [];
+
+        // Extract headings from [mars_heading] shortcodes
+        // Shortcode looks like: [mars_heading text="My Title" tag="h3" ...]
+        preg_match_all( '/\[mars_heading\s([^\]]+)\]/', $raw, $sc_all );
+        if ( ! empty( $sc_all[1] ) ) {
+            foreach ( $sc_all[1] as $atts_str ) {
+                $text      = '';
+                $tag_level = 2;
+                // Extract text="..." or text='...'
+                if ( preg_match( '/\btext=\"([^\"]+)\"/', $atts_str, $m ) ) {
+                    $text = $m[1];
+                } elseif ( preg_match( "/\btext='([^']+)'/", $atts_str, $m ) ) {
+                    $text = $m[1];
+                }
+                // Extract tag="h2" or tag='h3' etc.
+                if ( preg_match( '/\btag=\"h([2-6])\"/', $atts_str, $m ) ) {
+                    $tag_level = (int) $m[1];
+                } elseif ( preg_match( "/\btag='h([2-6])'/", $atts_str, $m ) ) {
+                    $tag_level = (int) $m[1];
+                }
+                if ( empty( trim( $text ) ) ) {
+                    continue;
+                }
+                $headings[] = [
+                    'level' => $tag_level,
+                    'text'  => $text,
+                    'id'    => 'mars-heading-' . sanitize_title( $text ),
+                ];
+            }
+        }
+
+        // Also catch raw <h2>-<h4> HTML (Classic Editor / other plugins)
+        preg_match_all( '/<h([2-4])([^>]*)>(.*?)<\/h[2-4]>/is', $raw, $html_m );
+        if ( ! empty( $html_m[0] ) ) {
+            foreach ( $html_m[0] as $i => $full_tag ) {
+                $level = (int) $html_m[1][$i];
+                $text  = wp_strip_all_tags( $html_m[3][$i] );
+                if ( empty( trim( $text ) ) ) {
+                    continue;
+                }
+                $id = 'mars-heading-' . sanitize_title( $text );
+                // Skip if already found via mars_heading shortcode
+                $duplicate = false;
+                foreach ( $headings as $existing ) {
+                    if ( $existing['id'] === $id ) {
+                        $duplicate = true;
+                        break;
+                    }
+                }
+                if ( ! $duplicate ) {
+                    // Try to get explicit id from tag attributes
+                    if ( preg_match( '/\bid=\"([^\"]+)\"/', $html_m[2][$i], $id_m ) ) {
+                        $id = $id_m[1];
+                    } elseif ( preg_match( "/\bid='([^']+)'/", $html_m[2][$i], $id_m ) ) {
+                        $id = $id_m[1];
+                    }
+                    $headings[] = [ 'level' => $level, 'text' => $text, 'id' => $id ];
+                }
+            }
+        }
+
+        if ( ! empty( $headings ) ) {
+            $min_level = min( array_column( $headings, 'level' ) );
+            foreach ( $headings as $h ) {
+                $indent     = ( $h['level'] - $min_level ) * 16;
+                $pad_left   = $indent . 'px';
+                $pad_hover  = ( $indent + 8 ) . 'px';
+                $link_style = 'display:block;padding:6px 0 6px ' . $pad_left . ';color:#374151;text-decoration:none;font-size:14px;border-bottom:1px solid rgba(0,0,0,0.05);transition:color 0.2s,padding-left 0.2s;';
+                $toc_links .= '<a href="#' . esc_attr( $h['id'] ) . '" class="mars-toc-link" data-accent="' . $accent . '" data-indent="' . esc_attr( $pad_left ) . '" data-indent-hover="' . esc_attr( $pad_hover ) . '" style="' . $link_style . '">' . esc_html( $h['text'] ) . '</a>';
+            }
+        } else {
+            $toc_links = '<p style="color:#999;font-size:12px;font-style:italic;">Няма намерени заглавия (H2-H4) на страницата.</p>';
+        }
+    } else {
+        $toc_links = '<p style="color:#999;font-size:12px;font-style:italic;">Съдържанието се генерира от заглавията на страницата.</p>';
+    }
+
+    // Collapsible toggle - inline JS avoided, handled via CSS + checkbox trick or frontend.js
+    $collapse_attr = ( $atts['collapsible'] === 'true' ) ? ' data-collapsible="true" data-toc-id="' . esc_attr( $toc_id ) . '"' : '';
+
+    $html  = '<div class="' . $wrapper_class . '"' . $collapse_attr . ' style="background:' . esc_attr( $atts['bg_color'] ) . ';border:1px solid ' . $border . ';border-radius:8px;padding:20px 25px;margin:25px 0;">';
+    $html .= '<div class="mars-toc-header" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:15px;">';
+    $html .= '<h4 style="margin:0;font-size:16px;color:#1f2937;"><span style="color:' . $accent . ';margin-right:8px;">&#9776;</span>' . esc_html( $atts['title'] ) . '</h4>';
+    if ( $atts['collapsible'] === 'true' ) {
+        $html .= '<span class="mars-toc-toggle" style="font-size:12px;color:#6b7280;">&#9660;</span>';
+    }
+    $html .= '</div>';
+    $html .= '<nav id="' . esc_attr( $toc_id ) . '-nav" class="mars-toc-list" style="border-top:1px solid ' . $border . ';padding-top:12px;">' . $toc_links . '</nav>';
+    $html .= '</div>';
+
+    return $html;
 }

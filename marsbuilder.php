@@ -1,12 +1,13 @@
 <?php
 /*
-Plugin Name: MarsBuilder Pro
-Plugin URI: https://marsislav.net
-Description: Мощен визуален Page Builder за WordPress. Drag & Drop интерфейс, 29+ елемента, анимации и пълен контрол върху дизайна.
+Plugin Name: MarsBuilder
+Plugin URI: https://marsislav.net/marsbuilder
+Description: Powerful visual Page Builder for WordPress. Drag & Drop interface, 35+ elements, animations and full design control.
 Version: 13.0.0
 Author: Marsislav
 Author URI: https://marsislav.net
 Text Domain: marsbuilder-pro
+Domain Path: /languages
 License: GPL v2 or later
 */
 
@@ -34,3 +35,7 @@ if ( is_admin() ) {
 }
 
 add_action( 'admin_bar_menu', 'marsislav_pb_add_admin_bar_link', 999 );
+
+add_action( 'plugins_loaded', function() {
+    load_plugin_textdomain( 'marsbuilder-pro', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+} );

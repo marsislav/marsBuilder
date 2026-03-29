@@ -1,120 +1,76 @@
 === MarsBuilder Pro ===
 Contributors: marsislav
-Tags: page builder, drag and drop, visual editor, shortcodes, layout builder, responsive
+Tags: page builder, drag and drop, visual editor, shortcodes, layout builder, responsive, popup builder
 Requires at least: 5.6
 Tested up to: 6.7
-Stable tag: 13.0.0
+Stable tag: 14.0.0
 Requires PHP: 7.4
 License: Commercial
 License URI: https://marsislav.net/marsbuilder-pro/license
 
-Powerful visual Page Builder for WordPress. Drag & Drop interface, 35+ elements, animations and full design control.
+Advanced visual Page Builder for WordPress. Drag & Drop, 50+ elements, popups, templates, undo/redo, responsive editing and full design control.
 
 == Description ==
 
-**MarsBuilder Pro** is an easy-to-use drag-and-drop page builder for WordPress. Build beautiful pages without code — directly inside the WordPress editor.
+**MarsBuilder Pro** is a professional drag-and-drop page builder for WordPress with 50+ elements, popup builder, template system, undo/redo history, and responsive editing controls.
 
 = Key Features =
-
-* ⚡ **Drag & Drop** interface with rows and columns
-* 🧩 **35+ elements**: text, images, buttons, sliders, accordions, tabs and much more
-* 🎨 **Full control** over colors, fonts, spacing and animations
-* 📱 **Responsive** — per-element settings for tablet and mobile
-* ✨ **CSS scroll animations** (Fade In, Zoom, Bounce and more)
-* 🖼️ **Lightbox gallery** with keyboard navigation
-* ⏱️ **Countdown timer**
-* 📊 **Animated counters** and statistics
-* 💬 **Testimonial carousel** with autoplay
-* 🗺️ **Google Maps** embed
-* ❓ **FAQ** with JSON-LD SEO Schema markup
-* 📋 **Auto Table of Contents** generated from page headings
-* 🖱️ **Before/After** image comparison slider
-* 🔥 **Image Hotspot** with tooltips
-* 🔠 **Animated typing text** effect
-* 🏷️ **Logo Carousel** with hover pause
-
-= All 35+ Elements =
-
-**Basic:** Text Block, Image, Button, Video, Spacer, Divider
-**Content:** InfoBox, Counter, Testimonial, Call to Action, Slider, Google Map
-**Interactive:** Tabs, Accordion
-**Advanced:** Progress Bar, Pricing Table, Team Member, Alert, Heading, Icon List, Social Icons, Flip Box, Before/After, Separator Text
-**Premium:** Countdown, Stats Counter, Testimonial Carousel, Gallery Grid, FAQ (SEO)
-**New in v13:** Animated Text, Logo Carousel, Star Rating, Image Hotspot, Table of Contents
-
-= Works With =
-
-* All standard WordPress themes
-* Gutenberg (runs alongside block editor)
-* Classic Editor plugin
-* WooCommerce pages
+* ⚡ Drag & Drop rows and columns with 10 layout options
+* 🧩 50+ elements across 8 categories
+* ↩ Undo / Redo (Ctrl+Z / Ctrl+Y, up to 50 steps)
+* 📦 Page Templates — save and reuse entire page layouts
+* 🕐 Revision History — auto-saves last 20 states per page
+* ⭐ Saved Sections — save rows and reuse across pages
+* 🔍 Find & Replace — text and color across all elements
+* 📱 Responsive Editing — desktop/tablet/mobile preview
+* 👁 Row Visibility — hide rows per device
+* 🎭 Popup Builder — button, delay, scroll %, exit intent triggers
+* 🔄 Content Toggle (Monthly/Yearly pricing switch)
+* 📅 Timeline — vertical & horizontal
+* 📈 Number Ticker — live animated counter
+* 📝 Blog Posts Grid — query posts with full styling control
+* 📄 PDF Embed
+* 🎬 Video Popup / Lightbox
+* 🖼️ Gallery Lightbox with keyboard navigation
+* ❓ FAQ with JSON-LD SEO Schema
+* 📋 Auto Table of Contents from headings
+* 🗺️ Google Maps embed
+* And much more...
 
 == Installation ==
-
-1. Upload the `marsbuilder-pro` folder to `/wp-content/plugins/`
-2. Activate the plugin from **Plugins > Installed Plugins**
-3. Open or create a Page or Post
-4. You will see the **🚀 MarsBuilder Pro** meta box in the editor
-5. Click **⚡ Page Builder** to activate the visual builder
-6. Go to **Settings > MarsBuilder License** to activate your license key
-
-== Screenshots ==
-
-1. The visual drag-and-drop builder interface inside WordPress admin — add rows, columns and elements with one click.
-2. Example of a beautiful front-end page built entirely with MarsBuilder Pro — no custom CSS required.
-3. The element settings modal — full control over every element's design, content and animation.
-
-== Frequently Asked Questions ==
-
-= Does it work with Gutenberg? =
-
-Yes — MarsBuilder Pro works alongside Gutenberg. Switch between the block editor and the builder with a single click.
-
-= Does it work with all themes? =
-
-Yes — MarsBuilder Pro uses shortcodes and works with any standard WordPress theme.
-
-= Can I use animations on every element? =
-
-Yes — every element supports scroll-triggered CSS animations: Fade In, Fade In Up/Down/Left, Zoom In, Bounce In.
-
-= Is the license per-site? =
-
-Yes — each license key activates MarsBuilder Pro on a single WordPress installation.
-
-= What happens if I don't activate my license? =
-
-All plugin features remain fully functional. A license key is required to receive automatic updates and priority support.
+1. Upload `marsbuilder-pro` to `/wp-content/plugins/`
+2. Activate from Plugins > Installed Plugins
+3. Open any Page or Post — click ⚡ Page Builder
+4. Go to Settings > MarsBuilder License to activate your key
 
 == Changelog ==
 
+= 14.0.0 =
+* New: Blog Posts Grid element
+* New: Number Ticker element (animated slot-machine style)
+* New: Timeline element (vertical/horizontal)
+* New: Content Toggle element (Monthly/Yearly switch)
+* New: PDF Embed element
+* New: Popup Builder with 4 trigger types
+* New: Video Popup / Lightbox mode
+* New: Undo / Redo (Ctrl+Z / Ctrl+Y, 50 steps)
+* New: Page Templates (save/load/delete)
+* New: Revision History (last 20 auto-saved states)
+* New: Saved Sections (save rows, reuse across pages)
+* New: Find & Replace across all elements
+* New: Responsive device preview in builder
+* New: Row Visibility (hide per device)
+* New: Element search in Add Element modal
+* New: Right-click context menu on rows
+* Improved: All UI labels translated to English
+* Improved: Elements reorganized into 8 logical categories
+* Removed: Duplicate elements and redundant options
+* Fixed: All previously reported bugs
+
 = 13.0.0 =
-* Added 5 new elements: Animated Text, Logo Carousel, Star Rating, Image Hotspot, Table of Contents
-* Fixed: Lightbox not working in Gallery Grid (data-attribute mismatch)
-* Fixed: Countdown date field not loading when re-editing element
-* Fixed: Logo Carousel hover pause not working (replaced animationPlayState with rAF flag)
-* Fixed: FAQ double event handler conflict between PHP inline onclick and JS listener
-* Fixed: Before/After slider broken on mobile and responsive layouts
-* Fixed: Gallery hover effect breaking with special characters in image URLs
-* Fixed: TOC now generates real anchor links from page headings
-* Fixed: Heading shortcode now outputs id attribute for TOC compatibility
-* Fixed: base64 decode function causing false positives on plain text
-* Fixed: wpautop wrapping shortcodes in unwanted <p> and <br> tags
-* Added: Commercial license system with activation key page
-* Added: index.php in all subdirectories (directory listing protection)
-* Added: languages/ folder and .pot translation template
-* Added: uninstall.php for clean plugin removal
-
-= 12.0.0 =
-* Added Countdown, Stats Counter, Testimonial Carousel, Gallery Grid, FAQ with SEO schema
-
-= 11.0.0 =
-* Added FlipBox, Before/After image comparison, Separator with text
-
-= 10.0.0 =
-* Added Progress Bar, Pricing Table, Team Member, Alert, Heading, Icon List, Social Icons
+* Added 5 new elements: Animated Text, Logo Carousel, Star Rating, Image Hotspot, TOC
+* Multiple bug fixes including Lightbox, Countdown, Logo Carousel
 
 == Upgrade Notice ==
-
-= 13.0.0 =
-Recommended update — contains important bug fixes for Lightbox, Countdown, Logo Carousel and Before/After slider. Also adds license activation system.
+= 14.0.0 =
+Major update — 15+ new features. Recommended for all users.

@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* === COUNTDOWN TIMER === */
     document.querySelectorAll('.mars-countdown').forEach(function(el) {
         var target = new Date(el.getAttribute('data-date')).getTime();
-        var expired = el.getAttribute('data-expired') || 'Времето изтече!';
+        var expired = el.getAttribute('data-expired') || 'Time is up!';
         function update() {
             var now = Date.now();
             var diff = target - now;
@@ -424,3 +424,258 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 }); /* END DOMContentLoaded */
+
+    /* === NUMBER TICKER === */
+    if ('IntersectionObserver' in window) {
+        var tickerObserver = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(entry) {
+                if (!entry.isIntersecting) return;
+                obs.unobserve(entry.target);
+                var container = entry.target;
+                var speed = parseInt(container.getAttribute('data-speed')) || 80;
+                container.querySelectorAll('.mars-ticker-digit').forEach(function(digit) {
+                    var target = parseInt(digit.getAttribute('data-digit'));
+                    var reel = digit.querySelector('.mars-ticker-reel');
+                    if (!reel) return;
+                    // Reel has digits 9..0 then the target at bottom (index 10)
+                    // Animate by translateY so the target digit is visible
+                    // Items: 9,8,7,6,5,4,3,2,1,0,target
+                    var delay = Math.random() * 400;
+                    var itemH = digit.offsetHeight || 30;
+                    // Animate to show random digits first, then settle on target
+                    var steps = 10 + Math.floor(Math.random() * 10);
+                    var current = 0;
+                    function tick() {
+                        if (current < steps) {
+                            var show = Math.floor(Math.random() * 10);
+                            reel.style.transition = 'transform ' + (speed * 0.6) + 'ms ease';
+                            reel.style.transform = 'translateY(-' + (show * 100) + '%)';
+                            current++;
+                            setTimeout(tick, speed * 0.7);
+                        } else {
+                            // Settle on target digit (index 9-target from top of 9..0)
+                            var targetIdx = 9 - target;
+                            reel.style.transition = 'transform ' + (speed * 2) + 'ms cubic-bezier(.25,.46,.45,.94)';
+                            reel.style.transform = 'translateY(-' + (targetIdx * 100) + '%)';
+                        }
+                    }
+                    setTimeout(tick, delay);
+                });
+            });
+        }, { threshold: 0.3 });
+        document.querySelectorAll('.mars-number-ticker').forEach(function(el) { tickerObserver.observe(el); });
+    }
+
+    /* === TIMELINE ANIMATION === */
+    if ('IntersectionObserver' in window) {
+        var tlObserver = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('mars-tl-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.mars-tl-animate').forEach(function(el) { tlObserver.observe(el); });
+    }
+
+    /* === CONTENT TOGGLE === */
+    document.querySelectorAll('.mars-ct-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var container = this.closest('.mars-content-toggle');
+            var accent = getComputedStyle(container).getPropertyValue('--mars-ct-accent') || '#0073aa';
+            container.querySelectorAll('.mars-ct-btn').forEach(function(b) {
+                b.classList.remove('active');
+                b.style.background = '';
+                b.style.color = '';
+            });
+            this.classList.add('active');
+            this.style.background = accent;
+            this.style.color = '#fff';
+            var targetId = this.getAttribute('data-target');
+            container.querySelectorAll('.mars-ct-panel').forEach(function(p) { p.style.display = 'none'; });
+            var panel = document.getElementById(targetId);
+            if (panel) panel.style.display = 'block';
+        });
+    });
+
+    /* === POPUP === */
+    // Button trigger
+    document.querySelectorAll('.mars-popup-open').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var id = this.getAttribute('data-popup');
+            openPopup(id);
+        });
+    });
+    // Close button
+    document.querySelectorAll('.mars-popup-close').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var id = this.getAttribute('data-popup');
+            closePopup(id);
+        });
+    });
+    // Overlay click close
+    document.querySelectorAll('.mars-popup-overlay').forEach(function(overlay) {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this && this.getAttribute('data-close-overlay') === 'true') {
+                closePopup(this.id);
+            }
+        });
+        // Auto triggers
+        var trigger = overlay.getAttribute('data-trigger');
+        var id = overlay.id;
+        if (trigger === 'delay') {
+            var delay = parseInt(overlay.getAttribute('data-delay')) || 3000;
+            setTimeout(function() { openPopup(id); }, delay);
+        } else if (trigger === 'scroll') {
+            var pct = parseInt(overlay.getAttribute('data-scroll')) || 50;
+            var _scrollFired = false;
+            window.addEventListener('scroll', function handler() {
+                if (_scrollFired) return;
+                var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+                var scrollable = docH - window.innerHeight;
+                if (scrollable <= 0) return;
+                var scrolled = (window.scrollY / scrollable) * 100;
+                if (scrolled >= pct) {
+                    _scrollFired = true;
+                    openPopup(id);
+                    window.removeEventListener('scroll', handler);
+                }
+            });
+        } else if (trigger === 'exit') {
+            document.addEventListener('mouseleave', function handler(e) {
+                if (e.clientY < 0) { openPopup(id); document.removeEventListener('mouseleave', handler); }
+            });
+        }
+    });
+    function openPopup(id) {
+        var overlay = document.getElementById(id);
+        if (!overlay) return;
+        overlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        var box = overlay.querySelector('.mars-popup-box');
+        if (box) { box.style.animation = 'none'; box.offsetHeight; box.style.animation = ''; }
+    }
+    function closePopup(id) {
+        var overlay = document.getElementById(id);
+        if (!overlay) return;
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+    // ESC key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.mars-popup-overlay').forEach(function(el) { closePopup(el.id); });
+        }
+    });
+
+    /* === BLOG POSTS - Image hover === */
+    document.querySelectorAll('.mars-bp-img').forEach(function(img) {
+        img.closest('.mars-bp-thumb').addEventListener('mouseenter', function() { img.style.transform = 'scale(1.06)'; });
+        img.closest('.mars-bp-thumb').addEventListener('mouseleave', function() { img.style.transform = ''; });
+    });
+
+    /* === VIDEO POPUP / LIGHTBOX === */
+    document.querySelectorAll('.mars-video-popup-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var src = this.getAttribute('data-src');
+            var overlay = document.createElement('div');
+            overlay.className = 'mars-lightbox-overlay mars-video-lightbox';
+            overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);z-index:99999;display:flex;align-items:center;justify-content:center;';
+            var close = document.createElement('span');
+            close.className = 'mars-lightbox-close';
+            close.innerHTML = '&times;';
+            var iframe = document.createElement('iframe');
+            iframe.src = src + (src.includes('?') ? '&' : '?') + 'autoplay=1&mute=0';
+            iframe.style.cssText = 'width:90vw;height:50.625vw;max-height:80vh;max-width:calc(80vh*16/9);border:none;border-radius:8px;';
+            iframe.allow = 'autoplay;fullscreen';
+            overlay.appendChild(close);
+            overlay.appendChild(iframe);
+            document.body.appendChild(overlay);
+            close.addEventListener('click', function() { overlay.remove(); });
+            overlay.addEventListener('click', function(ev) { if (ev.target === overlay) overlay.remove(); });
+            document.addEventListener('keydown', function h(ev) { if (ev.key === 'Escape') { overlay.remove(); document.removeEventListener('keydown', h); } });
+        });
+    });
+
+
+    /* === RESPONSIVE TABLE — Search + Sort === */
+    document.querySelectorAll('.mars-table-wrapper').forEach(function(wrapper) {
+        var table = wrapper.querySelector('.mars-table');
+        if (!table) return;
+
+        // ── Search ──────────────────────────────────
+        var searchInput = wrapper.querySelector('.mars-table-search');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                var q = this.value.toLowerCase().trim();
+                table.querySelectorAll('tbody tr').forEach(function(row) {
+                    var text = row.textContent.toLowerCase();
+                    row.style.display = (!q || text.includes(q)) ? '' : 'none';
+                });
+                // Re-apply stripe after filtering
+                var visible = table.querySelectorAll('tbody tr:not([style*="none"])');
+                visible.forEach(function(row, i) {
+                    row.style.background = i % 2 === 0 ? '' : '#f9fafb';
+                });
+            });
+        }
+
+        // ── Sortable columns ────────────────────────
+        if (table.classList.contains('mars-table-sortable')) {
+            table.querySelectorAll('th.mars-th-sortable').forEach(function(th) {
+                var colIdx = parseInt(th.getAttribute('data-sort'));
+                var dir = 0; // 0=none, 1=asc, -1=desc
+
+                th.style.cursor = 'pointer';
+                th.style.userSelect = 'none';
+
+                th.addEventListener('click', function() {
+                    // Reset other headers
+                    table.querySelectorAll('th.mars-th-sortable').forEach(function(h) {
+                        if (h !== th) {
+                            h.setAttribute('aria-sort', 'none');
+                            var ic = h.querySelector('.mars-sort-icon');
+                            if (ic) ic.textContent = '⇅';
+                        }
+                    });
+
+                    dir = dir === 1 ? -1 : 1;
+                    th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+                    var icon = th.querySelector('.mars-sort-icon');
+                    if (icon) icon.textContent = dir === 1 ? '↑' : '↓';
+
+                    var tbody = table.querySelector('tbody');
+                    var rows  = Array.from(tbody.querySelectorAll('tr'));
+
+                    rows.sort(function(a, b) {
+                        var aText = (a.cells[colIdx] ? a.cells[colIdx].textContent : '').trim();
+                        var bText = (b.cells[colIdx] ? b.cells[colIdx].textContent : '').trim();
+                        // Numeric sort if both values are numbers
+                        var aNum = parseFloat(aText.replace(/[^0-9.-]/g, ''));
+                        var bNum = parseFloat(bText.replace(/[^0-9.-]/g, ''));
+                        if (!isNaN(aNum) && !isNaN(bNum)) {
+                            return (aNum - bNum) * dir;
+                        }
+                        return aText.localeCompare(bText, undefined, { sensitivity: 'base' }) * dir;
+                    });
+
+                    rows.forEach(function(row) { tbody.appendChild(row); });
+
+                    // Re-stripe after sort
+                    if (table.classList.contains('mars-table-striped')) {
+                        rows.forEach(function(row, i) {
+                            row.style.background = i % 2 === 0 ? '' : '#f9fafb';
+                        });
+                    }
+                });
+
+                // Keyboard accessibility
+                th.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); th.click(); }
+                });
+            });
+        }
+    });

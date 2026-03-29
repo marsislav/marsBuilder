@@ -438,3 +438,62 @@
 .mars-modal::-webkit-scrollbar { width: 6px; }
 .mars-modal::-webkit-scrollbar-track { background: #f1f1f1; }
 .mars-modal::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+
+/* ===================== v14 ADMIN ADDITIONS ===================== */
+/* Settings tabs */
+.mars-stabs { display: flex; gap: 2px; background: #f0f0f0; border-radius: 6px; padding: 3px; margin-bottom: 16px; }
+.mars-stab { flex: 1; padding: 6px 12px; border: none; background: none; border-radius: 5px; font-size: 13px; cursor: pointer; color: #666; }
+.mars-stab.active { background: #fff; color: #0073aa; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.mars-stab-panel { display: none; }
+.mars-stab-panel.active { display: block; }
+/* Wider modal */
+.mars-modal-wide { max-width: 900px; }
+/* Toolbar */
+.mars-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 14px; background: #f8f9fa; border: 1px solid #e2e4e7; border-bottom: none; border-radius: 4px 4px 0 0; }
+.mars-toolbar select { padding: 5px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; background: #fff; }
+/* Device preview */
+#mars-canvas.mars-preview-tablet { max-width: 768px; margin: 0 auto; border: 2px solid #0073aa; border-radius: 8px; }
+#mars-canvas.mars-preview-mobile { max-width: 375px; margin: 0 auto; border: 2px solid #0073aa; border-radius: 8px; }
+/* Element search */
+#mars-element-search { margin-bottom: 16px !important; }
+
+/* ── Row Separators (Add Row Here buttons) ─────────────── */
+.mars-row-separator {
+    text-align: center;
+    padding: 4px 0;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity .2s;
+}
+.mars-row-separator:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #2271b1;
+    opacity: 0;
+    transition: opacity .2s;
+}
+#mars-canvas:hover .mars-row-separator,
+.mars-row-separator:hover {
+    opacity: 1;
+}
+.mars-row-separator:hover:before { opacity: .3; }
+.mars-add-row-between {
+    background: #2271b1 !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 4px !important;
+    padding: 2px 10px !important;
+    font-size: 11px !important;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+.mars-add-row-between:hover {
+    background: #135e96 !important;
+}
+.mars-row-sep-top { margin-bottom: 4px; }
